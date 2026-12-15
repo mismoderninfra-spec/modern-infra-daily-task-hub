@@ -1344,7 +1344,6 @@ function doPost(e) {
       saveTasks();
       pushToSheet({ action: 'update', task });
       renderAll();
-    fetchFromSheet();
       showToast(`Updated "${task.description}" to ${next}`);
     }
 
@@ -3476,68 +3475,99 @@ function doPost(e) {
       }
     }
 
-    async function fetchFromSheet() {
-      if (!sheetApiUrl) {
-        updateSyncBadge(false);
-        return;
-      }
+    let lastSyncHash = '';
+    let syncBusy = false;
+    async function fetchFromSheet(silent) {
+      if (!sheetApiUrl) { updateSyncBadge(false); return; }
+      if (syncBusy) return;
+      syncBusy = true;
       try {
-        syncBtnLabel.textContent = 'Syncing...';
-        const res = await fetch(sheetApiUrl);
+        if (!silent) syncBtnLabel.textContent = 'Syncing...';
+        const sep = sheetApiUrl.indexOf('?') > -1 ? '&' : '?';
+        const res = await fetch(sheetApiUrl + sep + 't=' + Date.now(), { cache: 'no-store' });
         const json = await res.json();
-        if (json && json.ok && Array.isArray(json.tasks)) {
-          if (json.tasks.length > 0) {
-          if (json.execData && json.execData.deptTasks) {
-            execData = json.execData;
-            try { localStorage.setItem(MD_EXEC_KEY, JSON.stringify(execData)); } catch (e) {}
-          }
-          if (Array.isArray(json.employees) && json.employees.length > 0) {
-            employees = json.employees;
-            saveEmployeesLocal();
-            populateEmployeeDropdowns();
-          }
-          if (Array.isArray(json.taskCategories) && json.taskCategories.length > 0) {
-            const deptRows = json.taskCategories.filter(r => /^\d+$/.test(String(r.id).trim()));
-            if (deptRows.length > 0) {
-              DEPT_TASK_CATEGORIES = deptRows.map(r => ({
-                id: String(r.id).padStart(2, '0'),
-                dept: r.dept,
-                md: r.md === 'MD 2' ? 'MD 2' : 'MD 1',
-                categories: Array.isArray(r.categories) && r.categories.length ? r.categories : ['Other']
-              }));
-            }
-            json.taskCategories.forEach(r => {
-              const target = MAIN_CATEGORY_OVERVIEW.find(m => m.name === r.dept || m.id === r.id);
-              if (target && Array.isArray(r.categories) && r.categories.length) {
-                target.categories = r.categories;
-              }
-            });
-            if (typeof populateDepartmentDropdowns === 'function') populateDepartmentDropdowns();
-            if (typeof renderSelfFillCategoryChips === 'function') renderSelfFillCategoryChips();
-          }
-          if (json.passwords) {
-            if (json.passwords.ADMIN) ADMIN_PASSWORD = json.passwords.ADMIN;
-            employees.forEach(e => {
-              if (json.passwords[e.id] && String(json.passwords[e.id]).length === 3) {
-                e.pin = String(json.passwords[e.id]).toUpperCase();
-              }
-            });
-            savePasswordsLocal();
-          }
-          tasks = json.tasks;
-          saveTasks();
-          renderAll();
-          updateSyncBadge(true, `Synced ${tasks.length} tasks from Google Sheet.`);
-          } else {
-            updateSyncBadge(true, 'Connected to Google Sheet (0 rows yet — add a task to save!).');
-          }
-        } else {
+        if (!(json && json.ok && Array.isArray(json.tasks))) {
           updateSyncBadge(false, 'Sheet returned unexpected format; using local cache.');
+          return;
         }
+        const hash = JSON.stringify([json.tasks, json.employees, json.taskCategories, json.execData, json.passwords]);
+        const stamp = new Date().toLocaleTimeString();
+        if (silent && hash === lastSyncHash) {
+          updateSyncBadge(true, 'Live - checked ' + stamp);
+          return;
+        }
+        lastSyncHash = hash;
+        if (json.execData && json.execData.deptTasks) {
+          execData = json.execData;
+          try { localStorage.setItem(MD_EXEC_KEY, JSON.stringify(execData)); } catch (e) {}
+        }
+        if (Array.isArray(json.employees) && json.employees.length > 0) {
+          employees = json.employees;
+          saveEmployeesLocal();
+          populateEmployeeDropdowns();
+        }
+        if (Array.isArray(json.taskCategories) && json.taskCategories.length > 0) {
+          const deptRows = json.taskCategories.filter(r => /^\d+$/.test(String(r.id).trim()));
+          if (deptRows.length > 0) {
+            DEPT_TASK_CATEGORIES = deptRows.map(r => ({
+              id: String(r.id).padStart(2, '0'),
+              dept: r.dept,
+              md: r.md === 'MD 2' ? 'MD 2' : 'MD 1',
+              categories: Array.isArray(r.categories) && r.categories.length ? r.categories : ['Other']
+            }));
+          }
+          json.taskCategories.forEach(r => {
+            const target = MAIN_CATEGORY_OVERVIEW.find(m => m.name === r.dept || m.id === r.id);
+            if (target && Array.isArray(r.categories) && r.categories.length) {
+              target.categories = r.categories;
+            }
+          });
+          if (typeof populateDepartmentDropdowns === 'function') populateDepartmentDropdowns();
+          if (typeof renderSelfFillCategoryChips === 'function') renderSelfFillCategoryChips();
+        }
+        if (json.passwords) {
+          if (json.passwords.ADMIN) ADMIN_PASSWORD = json.passwords.ADMIN;
+          employees.forEach(e => {
+            if (json.passwords[e.id] && String(json.passwords[e.id]).length === 3) {
+              e.pin = String(json.passwords[e.id]).toUpperCase();
+            }
+          });
+          savePasswordsLocal();
+        }
+        tasks = json.tasks;
+        saveTasks();
+        renderAll();
+        updateSyncBadge(true, 'Synced ' + tasks.length + ' tasks - ' + stamp);
       } catch (err) {
-        updateSyncBadge(false, 'Could not reach Google Sheet URL; using local cache.');
+        updateSyncBadge(false, navigator.onLine ? 'Could not reach Google Sheet URL; using local cache.' : 'Offline; using local cache.');
+      } finally {
+        syncBusy = false;
       }
     }
+
+    // ===== Auto-fetch (web + mobile) =====
+    const AUTO_SYNC_MS = 60000;   // 60 seconds
+    let autoSyncTimer = null;
+    function userIsBusy() {
+      const ae = document.activeElement;
+      if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return true;
+      return !!document.querySelector('.fixed.inset-0.z-50:not(.hidden)');
+    }
+    function autoSyncTick(force) {
+      if (!sheetApiUrl || document.hidden) return;
+      if (!force && userIsBusy()) return;
+      fetchFromSheet(true);
+    }
+    function startAutoSync() {
+      if (!autoSyncTimer) autoSyncTimer = setInterval(() => autoSyncTick(false), AUTO_SYNC_MS);
+    }
+    function stopAutoSync() { clearInterval(autoSyncTimer); autoSyncTimer = null; }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopAutoSync(); else { startAutoSync(); autoSyncTick(false); }
+    });
+    window.addEventListener('focus', () => autoSyncTick(false));
+    window.addEventListener('online', () => autoSyncTick(true));
+    window.addEventListener('pageshow', () => autoSyncTick(false));
 
     async function pushToSheet(payload) {
       if (!sheetApiUrl) return;
@@ -3547,6 +3577,7 @@ function doPost(e) {
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
+        setTimeout(() => fetchFromSheet(true), 1500);
       } catch (err) {
         showToast('Saved locally (Sheet sync offline)');
       }
@@ -3991,9 +4022,21 @@ function doPost(e) {
 
     // Init
     populateDropdowns();
-    applyUrlParams();
-    applyRoleUI();
-    renderAll();
+    (async function initApp() {
+      try {
+        const ap = new URLSearchParams(window.location.search).get('api');
+        if (ap && ap.startsWith('https://script.google.com/')) { sheetApiUrl = ap; savePref(API_URL_KEY, ap); }
+      } catch (e) {}
+      if (sheetApiUrl) {
+        await Promise.race([fetchFromSheet(false), new Promise(r => setTimeout(r, 4000))]);
+      } else {
+        updateSyncBadge(false);
+      }
+      applyUrlParams();
+      applyRoleUI();
+      renderAll();
+      startAutoSync();
+    })();
   </script>
 </body>
 </html>
