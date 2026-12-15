@@ -763,7 +763,7 @@
 
   <script>
     const STORAGE_KEY = 'hr_daily_tasks_v2';
-    const API_URL_KEY = 'hr_sheet_api_url_v1';
+    const API_URL_KEY = 'hr_sheet_api_url_v2'; // v2: old saved URLs on every device are ignored
 
     const GOOGLE_SHEET_URL = 'https://docs.google.com/spreadsheets/d/17uXWHeD8H_lV2rmc0-tDFtOj_m4rneXT_ZNTy89bUcY/edit?gid=0#gid=0';
     const APPS_SCRIPT_PROJECT_URL = 'https://script.google.com/u/0/home/projects/16Dia3ZSVCpOeYHno14XjWyr_Z_Bih-4WlLgHxDr8VqXIBT7xLR2_Z_oz/edit';
@@ -3423,7 +3423,7 @@ function doPost(e) {
         const empParam = params.get('emp');
         const roleParam = params.get('role');
         const apiParam = params.get('api');
-        if (apiParam && apiParam.startsWith('https://script.google.com/')) {
+        if (!FORCE_DEFAULT_API && apiParam && apiParam.startsWith('https://script.google.com/')) {
           sheetApiUrl = apiParam;
           savePref(API_URL_KEY, apiParam);
         }
@@ -3454,8 +3454,9 @@ function doPost(e) {
     }
 
     // Google Sheet Sync Logic
-    const DEFAULT_SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbz_rYk3S_lKdgXZXgfVPjecgg8fBaujcEer-gkADaSOa8EWTVDnDJtauVIpf3yjTCmm6g/exec';
-    let sheetApiUrl = loadPref(API_URL_KEY, '') || DEFAULT_SHEET_API_URL;
+    const DEFAULT_SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbwdH8TThtYgEJBOa5TkJ1v26ikOHic-6BIu4VQJKD_bkxcnUfBCy_GsIajuWr5N4aEsqA/exec';
+    const FORCE_DEFAULT_API = true;   // true = every device uses DEFAULT_SHEET_API_URL (no per-device mismatch)
+    let sheetApiUrl = FORCE_DEFAULT_API ? DEFAULT_SHEET_API_URL : (loadPref(API_URL_KEY, '') || DEFAULT_SHEET_API_URL);
     const syncModal = document.getElementById('syncModal');
     const sheetApiUrlInput = document.getElementById('sheetApiUrlInput');
     const syncStatusMsg = document.getElementById('syncStatusMsg');
@@ -3476,24 +3477,42 @@ function doPost(e) {
     }
 
     let lastSyncHash = '';
+    let lastSyncV = null;
+    let syncMode = '';
     let syncBusy = false;
+    function apiId() {
+      const m = (sheetApiUrl || '').match(/\/s\/([^/]+)/);
+      return m ? m[1].slice(0, 8) : '-';
+    }
     async function fetchFromSheet(silent) {
       if (!sheetApiUrl) { updateSyncBadge(false); return; }
       if (syncBusy) return;
       syncBusy = true;
       try {
         if (!silent) syncBtnLabel.textContent = 'Syncing...';
+        const stamp = new Date().toLocaleTimeString();
         const sep = sheetApiUrl.indexOf('?') > -1 ? '&' : '?';
-        const res = await fetch(sheetApiUrl + sep + 't=' + Date.now(), { cache: 'no-store' });
-        const json = await res.json();
+        const get = async (extra) => (await fetch(sheetApiUrl + sep + extra + 't=' + Date.now(), { cache: 'no-store' })).json();
+        let json = null;
+        if (silent) {
+          const p = await get('action=ping&');
+          if (p && p.ok && !Array.isArray(p.tasks) && p.v !== undefined) {
+            syncMode = 'fast ping OK';
+            if (p.v === lastSyncV) { updateSyncBadge(true, 'Live - checked ' + stamp + ' [' + apiId() + (syncMode ? ' - ' + syncMode : '') + ']'); return; }
+          } else if (p && p.ok && Array.isArray(p.tasks)) {
+            syncMode = 'old script: update Apps Script';
+            json = p; // older script without ping already returned everything
+          }
+        }
+        if (!json) json = await get('');
         if (!(json && json.ok && Array.isArray(json.tasks))) {
           updateSyncBadge(false, 'Sheet returned unexpected format; using local cache.');
           return;
         }
+        if (json.v !== undefined) lastSyncV = json.v;
         const hash = JSON.stringify([json.tasks, json.employees, json.taskCategories, json.execData, json.passwords]);
-        const stamp = new Date().toLocaleTimeString();
         if (silent && hash === lastSyncHash) {
-          updateSyncBadge(true, 'Live - checked ' + stamp);
+          updateSyncBadge(true, 'Live - checked ' + stamp + ' [' + apiId() + (syncMode ? ' - ' + syncMode : '') + ']');
           return;
         }
         lastSyncHash = hash;
@@ -3537,7 +3556,7 @@ function doPost(e) {
         tasks = json.tasks;
         saveTasks();
         renderAll();
-        updateSyncBadge(true, 'Synced ' + tasks.length + ' tasks - ' + stamp);
+        updateSyncBadge(true, 'Synced ' + tasks.length + ' tasks - ' + stamp + ' [' + apiId() + (syncMode ? ' - ' + syncMode : '') + ']');
       } catch (err) {
         updateSyncBadge(false, navigator.onLine ? 'Could not reach Google Sheet URL; using local cache.' : 'Offline; using local cache.');
       } finally {
@@ -3546,12 +3565,16 @@ function doPost(e) {
     }
 
     // ===== Auto-fetch (web + mobile) =====
-    const AUTO_SYNC_MS = 60000;   // 60 seconds
+    const AUTO_SYNC_MS = 20000;   // 20 seconds (cheap ping when the script supports it)
     let autoSyncTimer = null;
+    let lastTypedAt = 0;
+    document.addEventListener('input', (e) => {
+      if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) lastTypedAt = Date.now();
+    }, true);
+    const EDIT_MODAL_IDS = ['addTaskModal', 'editTaskModal', 'manageEmpModal', 'mdTaskModal', 'kpiEditModal', 'authOverlay'];
     function userIsBusy() {
-      const ae = document.activeElement;
-      if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return true;
-      return !!document.querySelector('.fixed.inset-0.z-50:not(.hidden)');
+      if (Date.now() - lastTypedAt < 15000) return true;
+      return EDIT_MODAL_IDS.some(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
     }
     function autoSyncTick(force) {
       if (!sheetApiUrl || document.hidden) return;
@@ -4025,7 +4048,7 @@ function doPost(e) {
     (async function initApp() {
       try {
         const ap = new URLSearchParams(window.location.search).get('api');
-        if (ap && ap.startsWith('https://script.google.com/')) { sheetApiUrl = ap; savePref(API_URL_KEY, ap); }
+        if (!FORCE_DEFAULT_API && ap && ap.startsWith('https://script.google.com/')) { sheetApiUrl = ap; savePref(API_URL_KEY, ap); }
       } catch (e) {}
       if (sheetApiUrl) {
         await Promise.race([fetchFromSheet(false), new Promise(r => setTimeout(r, 4000))]);
