@@ -37,6 +37,29 @@
       background-color: #f1f5f9;
       color: #475569;
     }
+  .unified-tbl th:nth-child(1), .unified-tbl th:nth-child(2), .unified-tbl th:nth-child(6),
+    .unified-tbl td:nth-child(1):not([colspan]), .unified-tbl td:nth-child(2):not([colspan]), .unified-tbl td:nth-child(6):not([colspan]) { display: none; }
+    @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .55 } }
+
+    /* Brand palette taken from the MIP logo: maroon #6b1426 + grey #6b6b6b (applied on every page) */
+    :root { --brand: #6b1426; --brand-dark: #530f1d; --brand-grey: #6b6b6b; --brand-tint: #fbeff1; }
+    .bg-slate-900, .bg-slate-800 { background-color: var(--brand) !important; }
+    .hover\:bg-slate-700:hover { background-color: var(--brand-dark) !important; }
+    .bg-blue-600, .bg-indigo-600, .bg-violet-600 { background-color: var(--brand) !important; }
+    .bg-emerald-600, .bg-cyan-600, .bg-amber-600 { background-color: var(--brand-grey) !important; }
+    .hover\:bg-blue-700:hover { background-color: var(--brand-dark) !important; }
+    .text-blue-600, .text-blue-700, .text-blue-800, .hover\:text-blue-800:hover, .text-purple-700, .text-purple-800 { color: var(--brand) !important; }
+    .bg-blue-50, .hover\:bg-blue-50:hover, .bg-purple-50, .hover\:bg-purple-100:hover { background-color: var(--brand-tint) !important; }
+    .border-blue-200, .border-purple-200 { border-color: #e6cdd2 !important; }
+    .focus\:ring-blue-500:focus { --tw-ring-color: var(--brand) !important; border-color: var(--brand) !important; }
+    .bg-slate-900\/80 { background-color: rgba(83,15,29,.82) !important; }
+    .text-blue-900, .text-purple-900, .text-indigo-700 { color: var(--brand) !important; }
+    .border-blue-600 { border-color: var(--brand) !important; }
+    .bg-purple-600 { background-color: var(--brand) !important; }
+    .hover\:bg-purple-700:hover { background-color: var(--brand-dark) !important; }
+    .bg-purple-100, .bg-indigo-50, .hover\:bg-indigo-100:hover { background-color: var(--brand-tint) !important; }
+    .bg-blue-50\/70, .bg-purple-50\/70 { background-color: rgba(251,239,241,.7) !important; }
+    .border-purple-300, .border-indigo-200 { border-color: #e6cdd2 !important; }
   </style>
 </head>
 <body class="min-h-screen antialiased pb-24 md:pb-20 overflow-x-hidden">
@@ -63,11 +86,20 @@
           <div id="roleSwitcherBar" class="flex items-center gap-2 bg-slate-50 p-1 rounded-xl border border-slate-200 shrink-0">
             <div class="inline-flex rounded-lg p-0.5 bg-slate-200/70">
               <button id="roleEmployeeBtn" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold transition mode-active whitespace-nowrap">Employee (Self)</button>
-              <button id="roleAdminBtn" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold transition mode-inactive whitespace-nowrap">Admin (All)</button>
+              <div class="relative"><button id="roleAdminBtn" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold transition mode-inactive whitespace-nowrap">Admin (All) <span class="text-[9px] opacity-70">▾</span></button><div id="adminMenu" class="hidden absolute left-0 top-full mt-1.5 z-50 min-w-[240px] bg-white border border-slate-200 rounded-xl shadow-lg p-1"><button type="button" data-admin-menu="md1" class="block w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100">MD 1 – Business &amp; Growth</button><button type="button" data-admin-menu="md2" class="block w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100">MD 2 – Operations &amp; Execution</button><button type="button" data-admin-menu="personalMd2" class="block w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100">Personal (MD-2)</button><button type="button" data-admin-menu="allEmployees" class="block w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100">All-Employee Tasks</button></div></div>
             </div>
             <div id="loggedInUserWrap" class="flex items-center gap-1.5">
               <label for="loggedInEmployee" class="text-[11px] font-semibold text-slate-500 hidden sm:inline whitespace-nowrap">User:</label>
               <select id="loggedInEmployee" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-800 max-w-[150px] focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
+            </div>
+            <div id="adminListWrap" class="hidden flex items-center gap-1.5">
+              <label for="adminListSelect" class="text-[11px] font-semibold text-slate-500 hidden sm:inline whitespace-nowrap">Admin:</label>
+              <select id="adminListSelect" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-800 max-w-[200px] focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="md1">MD 1 – Business &amp; Growth</option>
+                <option value="md2">MD 2 – Operations &amp; Execution</option>
+                <option value="personalMd2">Personal (MD-2)</option>
+                <option value="allEmployees">All-Employee Task</option>
+              </select>
             </div>
             <span id="adminBadge" class="hidden px-2 py-0.5 rounded-md bg-purple-100 text-purple-800 text-[11px] font-semibold whitespace-nowrap">Admin</span>
             <button id="lockSessionBtn" type="button" class="hidden px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-600 text-[11px] font-semibold hover:bg-slate-100 whitespace-nowrap">Lock Session</button>
@@ -102,11 +134,10 @@
         </div>
       </div>
       <!-- Frozen Admin Panel Sub-Navigation (Auto-Adjust Single Line) -->
-      <div id="adminSubNav" class="hidden bg-[#6b1426] p-2 rounded-xl shadow-sm">
+      <div id="adminSubNav" style="display:none" class="hidden bg-[#6b1426] p-2 rounded-xl shadow-sm">
         <div class="flex items-center gap-2">
           <label for="adminPageSelect" class="text-xs font-bold text-white/90 whitespace-nowrap">Admin Panel</label>
           <select id="adminPageSelect" class="flex-1 rounded-lg bg-white text-[#6b1426] font-semibold text-sm px-3 py-2 min-h-[40px] focus:outline-none">
-            <option value="cover">Complete Task Overview</option>
             <option value="md1">MD 1 – Business &amp; Growth</option>
             <option value="md2">MD 2 – Operations &amp; Execution</option>
             <option value="personalMd2">Personal (MD-2)</option>
@@ -173,8 +204,8 @@
               <div class="relative">
                 <textarea id="sfDesc" rows="3" required placeholder="e.g. Completed BGV check & sent approval mail  (या mic दबाकर बोलें)" class="w-full rounded-xl border border-slate-300 bg-white pl-3 pr-20 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
                 <div class="absolute right-2 bottom-2 flex items-center gap-1.5">
-                  <button type="button" id="sfMicLang" title="Voice language: हिंदी / English" class="h-8 min-w-[2rem] px-1.5 rounded-full border border-slate-200 bg-white text-[11px] font-bold text-slate-600">हि</button>
-                  <button type="button" id="sfMicBtn" title="Voice input (हिंदी + English)" aria-label="Voice input" class="h-8 w-8 rounded-full border border-slate-200 bg-white text-[#6b1426] flex items-center justify-center">
+                  <button type="button" id="sfMicLang" data-voice-lang title="Voice language: हिंदी / English" class="h-8 min-w-[2rem] px-1.5 rounded-full border border-slate-200 bg-white text-[11px] font-bold text-slate-600">हि</button>
+                  <button type="button" id="sfMicBtn" data-voice-for="sfDesc" title="Voice input (हिंदी + English)" aria-label="Voice input" class="h-8 w-8 rounded-full border border-slate-200 bg-white text-[#6b1426] flex items-center justify-center">
                     <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>
                   </button>
                 </div>
@@ -264,7 +295,7 @@
             </select>
           </div>
 
-          <div>
+          <div style="display:none">
             <label for="categoryFilter" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Category</label>
             <select id="categoryFilter" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 min-h-[42px] focus:outline-none focus:ring-2 focus:ring-blue-500">
               <option value="ALL">All Categories</option>
@@ -374,7 +405,7 @@
   </div>
 
   <!-- Desktop Floating Bottom-Center Button -->
-  <button id="openAddModalBtn" type="button" class="hidden md:inline-flex fixed bottom-5 left-1/2 -translate-x-1/2 z-40 items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#6b1426] text-white text-sm font-semibold hover:bg-[#530f1d] shadow-lg ring-4 ring-white/80 transition whitespace-nowrap">
+  <button id="openAddModalBtn" type="button" style="display:none" class="hidden md:inline-flex fixed bottom-5 left-1/2 -translate-x-1/2 z-40 items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#6b1426] text-white text-sm font-semibold hover:bg-[#530f1d] shadow-lg ring-4 ring-white/80 transition whitespace-nowrap">
     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
     Add Daily Task
   </button>
@@ -832,6 +863,87 @@ function writeTableTab(ss, tabName, headers, rows) {
   }
 }
 
+// Sheets turns "04:00 PM" into a time value; read it back as text
+function fmtTime_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), 'hh:mm a');
+  return String(v || '');
+}
+function timeToMin_(t) {
+  var m = String(t).match(/(\\d{1,2}):(\\d{2})\\s*(AM|PM)?/i);
+  if (!m) return 960;
+  var h = Number(m[1]) % 12;
+  if (m[3] ? m[3].toUpperCase() === 'PM' : Number(m[1]) >= 12) h += 12;
+  return h * 60 + Number(m[2]);
+}
+// Sheets turns "70%" into 0.7; accept 0.7, 70 and "70%" without shrinking the value
+function parseProgress_(v) {
+  var n = (typeof v === 'number') ? v : Number(String(v || '0').replace('%', '').trim());
+  if (isNaN(n)) return 0;
+  if (typeof v === 'number' || String(v).indexOf('%') > -1) { if (n <= 1) n = n * 100; }
+  return Math.max(0, Math.min(100, Math.round(n)));
+}
+
+function rebuildExecDataFromTabs(ss) {
+  var execSheet = ss.getSheetByName('Executive_Data');
+  var baseExec = { deptTasks: [], kpis: [], personalMd2Tasks: [] };
+  if (execSheet) {
+    try {
+      var parsed = JSON.parse(execSheet.getRange(1, 1).getValue());
+      if (parsed) baseExec = parsed;
+    } catch (err) {}
+  }
+
+  var deptTasks = [];
+  [['MD 1 – Business & Growth', 'MD 1'], ['MD 2 – Operations & Execution', 'MD 2']].forEach(function(pair) {
+    var sh = ss.getSheetByName(pair[0]);
+    if (!sh) return;
+    var vals = sh.getDataRange().getValues();
+    for (var i = 1; i < vals.length; i++) {
+      if (!vals[i][0] && !vals[i][2]) continue;
+      var due = fmtTime_(vals[i][4]);
+      deptTasks.push({
+        id: String(vals[i][0] || i),
+        md: pair[1],
+        dept: String(vals[i][1] || ''),
+        resp: String(vals[i][1] || ''),
+        task: String(vals[i][2] || ''),
+        owner: String(vals[i][3] || ''),
+        due: due,
+        dueMin: timeToMin_(due),
+        priority: String(vals[i][5] || 'Medium'),
+        progress: parseProgress_(vals[i][6]),
+        status: String(vals[i][7] || 'In Progress'),
+        approval: String(vals[i][8] || '') === '—' ? '' : String(vals[i][8] || ''),
+        approvalAmount: '',
+        approvalState: String(vals[i][9] || 'None'),
+        approvalNote: ''
+      });
+    }
+  });
+  if (deptTasks.length) baseExec.deptTasks = deptTasks;
+
+  var pSh = ss.getSheetByName('Personal (MD-2)');
+  if (pSh) {
+    var pVals = pSh.getDataRange().getValues();
+    var pList = [];
+    for (var j = 1; j < pVals.length; j++) {
+      if (!pVals[j][0] && !pVals[j][2]) continue;
+      pList.push({
+        id: Number(pVals[j][0]) || (100 + j),
+        time: fmtTime_(pVals[j][1]),
+        title: String(pVals[j][2] || ''),
+        priority: String(pVals[j][3] || 'Medium'),
+        status: String(pVals[j][4] || 'Pending')
+      });
+    }
+    if (pList.length) baseExec.personalMd2Tasks = pList;
+  }
+
+  if (!execSheet) execSheet = ss.insertSheet('Executive_Data');
+  execSheet.getRange(1, 1).setValue(JSON.stringify(baseExec));
+  return baseExec;
+}
+
 function syncReadableTabs(ss, execData) {
   if (!execData) {
     var exSh = ss.getSheetByName('Executive_Data');
@@ -843,21 +955,15 @@ function syncReadableTabs(ss, execData) {
 
   var deptTasks = execData.deptTasks || [];
   var pTasks = execData.personalMd2Tasks || [];
-
-  var md1Rows = deptTasks.filter(function(t) { return t.md === 'MD 1'; }).map(function(t) {
+  var H = ['ID', 'Dept', 'Task', 'Owner', 'Due', 'Priority', 'Progress %', 'Status', 'Approval', 'Approval State'];
+  function row(t) {
     return [t.id, t.dept, t.task, t.owner, t.due, t.priority, (t.progress || 0) + '%', t.status, t.approval || '—', t.approvalState || 'None'];
-  });
-  writeTableTab(ss, 'MD 1 – Business & Growth', ['ID', 'Dept', 'Task', 'Owner', 'Due', 'Priority', 'Progress %', 'Status', 'Approval', 'Approval State'], md1Rows);
+  }
 
-  var md2Rows = deptTasks.filter(function(t) { return t.md === 'MD 2'; }).map(function(t) {
-    return [t.id, t.dept, t.task, t.owner, t.due, t.priority, (t.progress || 0) + '%', t.status, t.approval || '—', t.approvalState || 'None'];
-  });
-  writeTableTab(ss, 'MD 2 – Operations & Execution', ['ID', 'Dept', 'Task', 'Owner', 'Due', 'Priority', 'Progress %', 'Status', 'Approval', 'Approval State'], md2Rows);
-
-  var pRows = pTasks.map(function(p) {
-    return [p.id, p.time, p.title, p.priority, p.status];
-  });
-  writeTableTab(ss, 'Personal (MD-2)', ['ID', 'Time', 'Title', 'Priority', 'Status'], pRows);
+  writeTableTab(ss, 'MD 1 – Business & Growth', H, deptTasks.filter(function(t) { return t.md === 'MD 1'; }).map(row));
+  writeTableTab(ss, 'MD 2 – Operations & Execution', H, deptTasks.filter(function(t) { return t.md === 'MD 2'; }).map(row));
+  writeTableTab(ss, 'Personal (MD-2)', ['ID', 'Time', 'Title', 'Priority', 'Status'],
+    pTasks.map(function(p) { return [p.id, p.time, p.title, p.priority, p.status]; }));
 
   var empMap = {};
   var eSh = ss.getSheetByName('Employees');
@@ -890,12 +996,16 @@ function syncReadableTabs(ss, execData) {
   writeTableTab(ss, 'Complete Task Overview', ['Source', 'Scope/MD', 'Department/Category', 'Owner/Employee', 'Task', 'Due/Date', 'Priority', 'Progress/Hours', 'Status'], overviewRows);
 }
 
+// Manual edits in the sheet: sync the readable tabs + tell the site there is a new version
 function onEdit(e) {
   if (!e || !e.range) return;
   touch_();
+  var ss = getWorkbook();
   var name = e.range.getSheet().getName();
-  if (name === 'Daily_Tasks' || name === 'Employees') {
-    syncReadableTabs(getWorkbook(), null);
+  if (name === 'MD 1 – Business & Growth' || name === 'MD 2 – Operations & Execution' || name === 'Personal (MD-2)') {
+    syncReadableTabs(ss, rebuildExecDataFromTabs(ss));
+  } else if (name === 'Daily_Tasks' || name === 'Employees') {
+    syncReadableTabs(ss, null);
   }
 }
 
@@ -1277,7 +1387,7 @@ function doPost(e) {
 
     let state = {
       role: loadPref(ROLE_PREF_KEY, 'employee'), // 'employee' (self-only) | 'admin' (all show & modify)
-      adminPage: 'cover', // 'cover' | 'md1' | 'md2' | 'personalMd2' | 'allEmployees'
+      adminPage: 'md1', // 'cover' | 'md1' | 'md2' | 'personalMd2' | 'allEmployees'
       execSearch: '',
       execDept: 'ALL',
       execPriority: 'ALL',
@@ -1308,6 +1418,7 @@ function doPost(e) {
     const roleEmployeeBtn = document.getElementById('roleEmployeeBtn');
     const roleAdminBtn = document.getElementById('roleAdminBtn');
     const loggedInUserWrap = document.getElementById('loggedInUserWrap');
+    const adminListWrap = document.getElementById('adminListWrap');
     const loggedInEmployee = document.getElementById('loggedInEmployee');
     const adminBadge = document.getElementById('adminBadge');
     const scopeBanner = document.getElementById('scopeBanner');
@@ -1365,6 +1476,57 @@ function doPost(e) {
     const ICON_EDIT = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>';
     const ICON_DELETE = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>';
 
+    const IC = (p) => `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+    const IC_OK = IC('<path d="m5 12.5 4.5 4.5L19 7.5"/>');
+    const IC_NO = IC('<path d="M6 6l12 12M18 6 6 18"/>');
+    const escH = (v) => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const iconBtn = (attr, title, cls, svg) => `<button type="button" ${attr} title="${title}" aria-label="${title}" class="p-1.5 rounded-lg border ${cls}">${svg}</button>`;
+    const progressOf = (st) => st === 'Completed' ? 100 : (st === 'In Progress' ? 50 : 0);
+
+    function kpiChipsHTML(items) {
+      const chip = (n, label, color) => `<div class="min-w-[88px] px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white shadow-sm" style="border-left:4px solid ${color}"><div class="text-base font-bold text-slate-900 leading-tight tabular-nums">${n}</div><div class="text-[10px] uppercase tracking-wide text-slate-500 whitespace-nowrap">${label}</div></div>`;
+      const colors = ['#6b1426', '#6b6b6b', '#881b31', '#9a9a9a', '#530f1d', '#6b1426'];
+      return `<div class="flex flex-wrap items-stretch gap-2">${items.map((it, i) => chip(it[1], it[0], colors[i])).join('')}</div>`;
+    }
+    function taskChips(list, approvals) {
+      return kpiChipsHTML([
+        ['Key Tasks', list.length],
+        ['Completed', list.filter(t => t.status === 'Completed').length],
+        ['In Progress', list.filter(t => t.status === 'In Progress').length],
+        ['Pending / Delayed', list.filter(t => t.status === 'Delayed' || t.status === 'Pending').length],
+        ['Pending Approvals', approvals],
+        ['Open High Priority', list.filter(t => t.priority === 'High' && t.status !== 'Completed').length]
+      ]);
+    }
+
+    function pageTableHTML(rows) {
+      const th = (t) => `<th class="px-3 py-2.5 text-left font-semibold uppercase">${t}</th>`;
+      const body = rows.length ? rows.map(r => `<tr class="hover:bg-slate-50">
+        <td class="px-3 py-2.5 font-bold text-slate-900 whitespace-nowrap">${r.sr}</td>
+        <td class="px-3 py-2.5 text-slate-700 whitespace-nowrap">${escH(r.who)}</td>
+        <td class="px-3 py-2.5 font-semibold text-slate-900 max-w-[260px]">${escH(r.task)}</td>
+        <td class="px-3 py-2.5 font-mono text-slate-700 whitespace-nowrap">${escH(r.due)}</td>
+        <td class="px-3 py-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded font-semibold ${r.priority === 'High' ? 'bg-[#6b1426] text-white' : 'bg-rose-50 text-[#6b1426]'}">${escH(r.priority)}</span></td>
+        <td class="px-3 py-2.5 whitespace-nowrap">${r.status}</td>
+        <td class="px-3 py-2.5 whitespace-nowrap"><div class="flex items-center gap-1.5"><div class="w-16 h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full ${r.progress >= 60 ? 'bg-[#6b1426]' : 'bg-slate-500'}" style="width:${r.progress}%"></div></div><span class="font-semibold">${r.progress}%</span></div></td>
+        <td class="px-3 py-2.5 whitespace-nowrap"><div class="inline-flex items-center gap-1">${r.actions}</div></td>
+      </tr>`).join('') : '<tr><td colspan="8" class="px-3 py-6 text-center text-slate-400">No tasks yet</td></tr>';
+      return `<div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="page-tbl min-w-full divide-y divide-slate-200 text-xs"><thead class="bg-slate-900 text-white"><tr>${th('Sr')}${th('Assigned To')}${th("Today's Key Task")}${th('Due')}${th('Priority')}${th('Status')}${th('Progress')}${th('Action')}</tr></thead><tbody class="divide-y divide-slate-100 bg-white">${body}</tbody></table></div>`;
+    }
+
+    function execRows(list) {
+      const admin = state.role === 'admin';
+      return list.map((t, i) => ({
+        sr: String(i + 1).padStart(2, '0'), who: t.owner, task: t.task, due: t.due, priority: t.priority, progress: t.progress,
+        status: `<button type="button" data-exec-cycle="${t.id}" class="px-2 py-0.5 rounded-full font-semibold border cursor-pointer ${statusBadgeClasses(t.status)}">${t.status}</button>`,
+        actions: (admin && t.approvalState === 'Pending'
+            ? iconBtn(`data-ap-ok="${t.id}"`, 'Approve', 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100', IC_OK) +
+              iconBtn(`data-ap-no="${t.id}"`, 'Reject', 'border-red-200 bg-red-50 text-red-700 hover:bg-red-100', IC_NO) : '') +
+          iconBtn(`data-exec-edit="${t.id}"`, 'Edit task', 'border-slate-200 text-slate-600 hover:bg-slate-100', ICON_EDIT) +
+          iconBtn(`data-exec-del="${t.id}"`, 'Delete task', 'border-transparent text-slate-400 hover:text-rose-600 hover:bg-rose-50', ICON_DELETE)
+      }));
+    }
+
     function statusBadgeClasses(status) {
       if (status === 'Completed') return 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100';
       if (status === 'In Progress') return 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100';
@@ -1415,11 +1577,22 @@ function doPost(e) {
       editTaskModal.classList.remove('flex');
     }
 
+    function showOnlyLoggedInUser() {
+      const emp = getEmployee(state.loggedInEmployeeId);
+      if (!emp) return;
+      loggedInEmployee.innerHTML = '';
+      loggedInEmployee.appendChild(new Option(emp.name, emp.id));
+      loggedInEmployee.value = emp.id;
+      loggedInEmployee.disabled = true;
+    }
+
     function applyRoleUI() {
       if (state.role === 'employee') {
         roleEmployeeBtn.className = 'px-2.5 py-1 rounded-md text-xs font-semibold transition mode-active whitespace-nowrap';
         roleAdminBtn.className = 'px-2.5 py-1 rounded-md text-xs font-semibold transition mode-inactive whitespace-nowrap';
         loggedInUserWrap.classList.remove('hidden');
+        adminListWrap.classList.add('hidden');
+        showOnlyLoggedInUser();
         adminBadge.classList.add('hidden');
         document.getElementById('helpDropdownWrap').classList.add('hidden');
         const hMenu = document.getElementById('helpDropdownMenu');
@@ -1452,6 +1625,7 @@ function doPost(e) {
         roleEmployeeBtn.className = 'px-2.5 py-1 rounded-md text-xs font-semibold transition mode-inactive whitespace-nowrap';
         roleAdminBtn.className = 'px-2.5 py-1 rounded-md text-xs font-semibold transition mode-active whitespace-nowrap';
         loggedInUserWrap.classList.add('hidden');
+        adminListWrap.classList.remove('hidden');
         adminBadge.classList.remove('hidden');
         document.getElementById('helpDropdownWrap').classList.remove('hidden');
         document.getElementById('lockSessionBtn').classList.remove('hidden');
@@ -1547,6 +1721,7 @@ function doPost(e) {
       if (prevFilter === 'ALL' || employees.some(e => e.id === prevFilter)) {
         employeeFilter.value = prevFilter;
       }
+      if (state.role === 'employee') showOnlyLoggedInUser();
     }
 
     function todayLocal() {
@@ -1870,40 +2045,17 @@ function doPost(e) {
       const wrapper = document.createElement('div');
       wrapper.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto';
 
-      wrapper.innerHTML = `
-        <table class="min-w-full divide-y divide-slate-200 text-sm">
-          <thead class="bg-slate-50">
-            <tr>
-              <th class="px-4 py-3 text-left text-xs font-bold text-slate-600 uppercase">Date</th>
-              <th class="px-4 py-3 text-left text-xs font-bold text-slate-600 uppercase">Employee</th>
-              <th class="px-4 py-3 text-left text-xs font-bold text-slate-600 uppercase">Category</th>
-              <th class="px-4 py-3 text-left text-xs font-bold text-slate-600 uppercase">Task Description</th>
-              <th class="px-4 py-3 text-left text-xs font-bold text-slate-600 uppercase">Status</th>
-              <th class="px-4 py-3 text-right text-xs font-bold text-slate-600 uppercase">Actions</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-100">
-            ${sorted.map(t => {
-              const emp = getEmployee(t.employeeId);
-              return `
-                <tr class="hover:bg-slate-50">
-                  <td class="px-3 py-2 font-mono text-xs text-slate-600 whitespace-nowrap">${t.date}</td>
-                  <td class="px-3 py-2 font-semibold text-slate-900 whitespace-nowrap">${emp.name}</td>
-                  <td class="px-3 py-2 whitespace-nowrap"><span class="bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md text-xs font-medium">${t.category}</span></td>
-                  <td class="px-3 py-2 text-slate-700">${t.description}</td>
-                  <td class="px-3 py-2 whitespace-nowrap">
-                    <button type="button" data-cycle="${t.id}" class="px-2.5 py-1 rounded-lg text-xs font-semibold border ${statusBadgeClasses(t.status)}">${t.status}</button>
-                  </td>
-                  <td class="px-3 py-2 whitespace-nowrap text-right">
-                    <div class="inline-flex items-center gap-1">
-                      <button type="button" data-edit="${t.id}" title="Edit task" aria-label="Edit task" class="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100">${ICON_EDIT}</button>
-                      <button type="button" data-delete="${t.id}" title="Delete task" aria-label="Delete task" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50">${ICON_DELETE}</button>
-                    </div>
-                  </td>
-                </tr>`;
-            }).join('')}
-          </tbody>
-        </table>`;
+      const empCount = new Set(sorted.map(t => t.employeeId)).size;
+      const hrs = sorted.reduce((a, t) => a + (Number(t.hours) || 0), 0);
+      const headHTML = `<div class="flex flex-wrap items-center justify-between gap-2 p-3 border-b border-slate-100">
+        <div><h3 class="text-base font-bold text-slate-900">All-Employee Task</h3><p class="text-xs text-slate-500">Showing ${sorted.length} task(s)</p></div>
+        ${kpiChipsHTML([['Key Tasks', sorted.length], ['Completed', sorted.filter(t => t.status === 'Completed').length], ['In Progress', sorted.filter(t => t.status === 'In Progress').length], ['Pending', sorted.filter(t => t.status === 'Pending').length], ['Employees', empCount], ['Hours', hrs.toFixed(1)]])}
+      </div>`;
+      wrapper.innerHTML = headHTML + pageTableHTML(sorted.map((t, i) => ({
+        sr: String(i + 1).padStart(2, '0'), who: (getEmployee(t.employeeId) || { name: t.employeeId }).name, task: t.description, due: t.date, priority: 'Medium', progress: progressOf(t.status),
+        status: `<button type="button" data-cycle="${t.id}" class="px-2 py-0.5 rounded-full font-semibold border cursor-pointer ${statusBadgeClasses(t.status)}">${t.status}</button>`,
+        actions: iconBtn(`data-edit="${t.id}"`, 'Edit task', 'border-slate-200 text-slate-600 hover:bg-slate-100', ICON_EDIT) + iconBtn(`data-delete="${t.id}"`, 'Delete task', 'border-transparent text-slate-400 hover:text-rose-600 hover:bg-rose-50', ICON_DELETE)
+      })));
 
       mainViewContainer.innerHTML = '';
       mainViewContainer.appendChild(wrapper);
@@ -1938,9 +2090,9 @@ function doPost(e) {
         data: {
           labels,
           datasets: [
-            { label: 'Completed', data: completedData, backgroundColor: '#10b981', borderRadius: 6 },
-            { label: 'In Progress', data: inProgressData, backgroundColor: '#f59e0b', borderRadius: 6 },
-            { label: 'Pending', data: pendingData, backgroundColor: '#f43f5e', borderRadius: 6 }
+            { label: 'Completed', data: completedData, backgroundColor: '#6b1426', borderRadius: 6 },
+            { label: 'In Progress', data: inProgressData, backgroundColor: '#6b6b6b', borderRadius: 6 },
+            { label: 'Pending', data: pendingData, backgroundColor: '#d9a3ad', borderRadius: 6 }
           ]
         },
         options: {
@@ -1965,10 +2117,14 @@ function doPost(e) {
     }
 
     function updateAdminSubNav() {
+      if (state.adminPage === 'cover' && !SHOW_OVERVIEW_PAGE) state.adminPage = 'md1';
       const adminExecView = document.getElementById('adminExecView');
       const employeeTasksView = document.getElementById('employeeTasksView');
       const apSel = document.getElementById('adminPageSelect');
       if (apSel) apSel.value = state.adminPage;
+      const alSel = document.getElementById('adminListSelect');
+      if (alSel) alSel.value = state.adminPage;
+      document.querySelectorAll('[data-admin-menu]').forEach(b => b.classList.toggle('bg-slate-100', b.dataset.adminMenu === state.adminPage));
       document.querySelectorAll('[data-admin-page]').forEach(btn => {
         const active = btn.dataset.adminPage === state.adminPage;
         btn.className = active
@@ -1983,6 +2139,22 @@ function doPost(e) {
         employeeTasksView.classList.remove('hidden');
       }
     }
+
+    function voiceBtnsHTML(forId) {
+      return `<div class="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
+        <button type="button" data-voice-lang class="h-6 min-w-[1.6rem] px-1 rounded-full border border-slate-200 bg-white text-[10px] font-bold text-slate-600" title="Voice language">हि</button>
+        <button type="button" data-voice-for="${forId}" class="h-6 w-6 rounded-full border border-slate-200 bg-white text-[#6b1426] flex items-center justify-center" title="Voice input (हिंदी + English)" aria-label="Voice input"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button></div>`;
+    }
+    function quickFormHTML(formId, prefix, placeholder) {
+      const empOpts = employees.map(e => `<option value="${e.id}">${e.name} (${e.dept})</option>`).join('');
+      return `<form id="${formId}" class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-2 border-t border-slate-100">
+        <select id="${prefix}Employee" required class="sm:col-span-3 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white"><option value="">Select Employee</option>${empOpts}</select>
+        <div class="relative sm:col-span-6"><input id="${prefix}Title" type="text" placeholder="${placeholder}" class="w-full rounded-lg border border-slate-300 pl-2.5 pr-16 py-1.5 text-xs" required />${voiceBtnsHTML(prefix + 'Title')}</div>
+        <select id="${prefix}Status" class="sm:col-span-2 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white"><option value="Pending">Pending</option><option value="In Progress">In Progress</option><option value="Completed">Completed</option></select>
+        <button type="submit" class="sm:col-span-1 px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-700">+ Add</button>
+      </form>`;
+    }
+    function nowTimeLabel() { return new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }); }
 
     function approvalCellHTML(r) {
       const svg = (p, c) => `<svg class="w-4 h-4 ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
@@ -2146,7 +2318,7 @@ function doPost(e) {
           // Image 2 Unified Dark-Header Table UI Design (Merged Dept + Employee Daily Tasks)
           contentHtml = `
             <div class="overflow-x-auto border border-slate-200 rounded-xl">
-              <table class="min-w-full divide-y divide-slate-200 text-xs">
+              <table class="unified-tbl min-w-full divide-y divide-slate-200 text-xs">
                 <thead class="bg-slate-900 text-white">
                   <tr>
                     <th class="px-3 py-2.5 text-left font-semibold uppercase">Sr &amp; Department</th>
@@ -2251,22 +2423,7 @@ function doPost(e) {
               <button type="button" data-open-md="allEmployees" class="px-3 py-1 rounded-lg border border-[#6b1426]/30 bg-rose-50 text-[#6b1426] text-xs font-semibold hover:bg-rose-100 transition">All-Employee Tasks →</button>
             </div>
           </div>
-          <form id="coverQuickAddForm" class="flex flex-col sm:flex-row flex-wrap gap-2 pt-2 border-t border-slate-100">
-            <input id="coverQuickTime" type="text" value="04:00 PM" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs w-24" required />
-            <select id="coverQuickCategory" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white">
-              <optgroup label="MD 1 – Business &amp; Growth">
-                ${MAIN_CATEGORY_OVERVIEW[0].categories.map(c => `<option value="MD1::${c}">${c}</option>`).join('')}
-              </optgroup>
-              <optgroup label="MD 2 – Operations &amp; Execution">
-                ${MAIN_CATEGORY_OVERVIEW[1].categories.map(c => `<option value="MD2::${c}">${c}</option>`).join('')}
-              </optgroup>
-              <optgroup label="All-Employee Daily Task">
-                ${DEPT_TASK_CATEGORIES.map(d => `<option value="EMP::${d.dept}">${d.id} · ${d.dept}</option>`).join('')}
-              </optgroup>
-            </select>
-            <input id="coverQuickTitle" type="text" placeholder="Add task to Complete Task Overview..." class="flex-1 min-w-[180px] rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" required />
-            <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-700">+ Add</button>
-          </form>
+          ${quickFormHTML('coverQuickAddForm', 'coverQuick', 'Task work description...')}
           ${panelBody}
         </div>
       `;
@@ -2278,45 +2435,15 @@ function doPost(e) {
         e.preventDefault();
         const title = document.getElementById('coverQuickTitle').value.trim();
         if (!title) return;
-        const due = document.getElementById('coverQuickTime').value.trim() || '04:00 PM';
-        const val = document.getElementById('coverQuickCategory').value;
-        const [prefix, label] = val.split('::');
-        if (prefix === 'EMP') {
-          const emp = employees[0] || { id: 'EMP001' };
-          tasks.push({
-            id: Date.now(),
-            date: new Date().toISOString().slice(0, 10),
-            employeeId: emp.id,
-            category: getCategoriesForDept(label)[0] || 'Other',
-            description: title,
-            status: 'Pending',
-            hours: 1.0
-          });
-          saveTasks();
-        } else {
-          const isMd2 = prefix === 'MD2';
-          execData.deptTasks.push({
-            id: String(execData.deptTasks.length + 1).padStart(2, '0'),
-            md: isMd2 ? 'MD 2' : 'MD 1',
-            dept: isMd2 ? 'Operations' : 'Management',
-            resp: label || 'General',
-            task: title,
-            carried: '',
-            owner: isMd2 ? 'MD 2' : 'MD 1',
-            due,
-            dueMin: 960,
-            priority: 'High',
-            status: 'In Progress',
-            progress: 25,
-            approval: '',
-            approvalAmount: '',
-            approvalState: 'None',
-            approvalNote: ''
-          });
-          saveExecData();
-        }
+        const empPick = document.getElementById('coverQuickEmployee').value;
+        if (!empPick) { showToast('Pehle Employee chunein'); return; }
+        const emp = getEmployee(empPick);
+        const newTask = { id: Date.now(), date: todayLocal(), employeeId: emp.id, category: 'General', description: title, status: document.getElementById('coverQuickStatus').value, hours: 1 };
+        tasks.push(newTask);
+        saveTasks();
+        pushToSheet({ action: 'add', task: newTask });
         renderAll();
-        showToast('Task added to overview');
+        showToast('Task added for ' + emp.name);
       });
 
       const addBtn = document.getElementById('connAddDailyTaskBtn');
@@ -2394,53 +2521,13 @@ function doPost(e) {
       const topPriorities = scopedTasks.filter(t => t.status !== 'Completed').sort((a, b) => (a.priority === 'High' ? -1 : 1) || a.dueMin - b.dueMin).slice(0, 5);
       const scopedKpis = execData.kpis.filter(k => mdFilter === 'ALL' || k.md === mdFilter);
 
-      let html = `
-        <!-- 6 Executive KPIs (Polished) -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-          <div class="bg-white p-3 rounded-xl border border-slate-200/90 border-l-4 border-l-[#6b1426] shadow-sm hover:shadow-md transition-all flex items-center gap-3">
-            <span class="w-9 h-9 rounded-lg bg-rose-50 text-[#6b1426] flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
-            </span>
-            <div><div class="text-xl font-bold text-slate-900 tabular-nums leading-tight">${scopedTasks.length}</div><div class="text-[10px] font-semibold text-slate-500 uppercase tracking-wide">Key Tasks Today</div></div>
-          </div>
-          <div class="bg-white p-3 rounded-xl border border-slate-200/90 border-l-4 border-l-emerald-500 shadow-sm hover:shadow-md transition-all flex items-center gap-3">
-            <span class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-            </span>
-            <div><div class="text-xl font-bold text-emerald-700 tabular-nums leading-tight">${completed}</div><div class="text-[10px] font-semibold text-slate-500 uppercase tracking-wide">Completed</div></div>
-          </div>
-          <div class="bg-white p-3 rounded-xl border border-slate-200/90 border-l-4 border-l-amber-500 shadow-sm hover:shadow-md transition-all flex items-center gap-3">
-            <span class="w-9 h-9 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            </span>
-            <div><div class="text-xl font-bold text-slate-900 tabular-nums leading-tight">${inProgress}</div><div class="text-[10px] font-semibold text-slate-500 uppercase tracking-wide">In Progress</div></div>
-          </div>
-          <div class="bg-white p-3 rounded-xl border border-slate-200/90 border-l-4 border-l-slate-400 shadow-sm hover:shadow-md transition-all flex items-center gap-3">
-            <span class="w-9 h-9 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
-            </span>
-            <div><div class="text-xl font-bold text-slate-900 tabular-nums leading-tight">${pendingDelayed}</div><div class="text-[10px] font-semibold text-slate-500 uppercase tracking-wide">Pending / Delayed</div></div>
-          </div>
-          <div class="bg-white p-3 rounded-xl border border-slate-200/90 border-l-4 border-l-indigo-500 shadow-sm hover:shadow-md transition-all flex items-center gap-3">
-            <span class="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-            </span>
-            <div><div class="text-xl font-bold text-slate-900 tabular-nums leading-tight">${pendingApprovals.length}</div><div class="text-[10px] font-semibold text-slate-500 uppercase tracking-wide">Pending Approvals</div></div>
-          </div>
-          <div class="bg-white p-3 rounded-xl border border-slate-200/90 border-l-4 border-l-rose-700 shadow-sm hover:shadow-md transition-all flex items-center gap-3">
-            <span class="w-9 h-9 rounded-lg bg-[#6b1426] text-white flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-            </span>
-            <div><div class="text-xl font-bold text-[#6b1426] tabular-nums leading-tight">${openHigh}</div><div class="text-[10px] font-semibold text-slate-500 uppercase tracking-wide">Open High Priority</div></div>
-          </div>
-        </div>
-      `;
+      let html = '';
 
       // MD 1 & MD 2 Summary Cards
       if (state.adminPage === 'cover') {
         html += `<div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">`;
       }
-      if (state.adminPage === 'cover' || state.adminPage === 'md1') {
+      if (state.adminPage === 'cover') {
         html += `
           <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col">
             <div class="bg-gradient-to-r from-[#6b1426] to-[#881b31] text-white p-4 flex items-center justify-between">
@@ -2464,24 +2551,14 @@ function doPost(e) {
                 <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-100"><div class="text-base font-bold text-[#6b1426]">${md1Tasks.filter(t=>t.approvalState==='Pending').length}</div><div class="text-[10px] text-[#6b1426] uppercase">Approvals</div></div>
               </div>
               <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-[#6b1426]" style="width:${md1Prog}%"></div></div>
-              <div class="flex flex-wrap gap-1.5">
-                ${['Sales','Digital Marketing','Design','Purchase','Accounts'].map(d => `<span class="px-2.5 py-0.5 rounded-full border border-slate-200 text-xs font-medium text-slate-700">${d}</span>`).join('')}
-              </div>
-              <div class="text-xs text-slate-600 space-y-1 pt-1">
-                <div><span class="font-mono font-semibold text-[#6b1426] mr-2">09:30 AM</span> Sales pipeline &amp; order booking review</div>
-                <div><span class="font-mono font-semibold text-[#6b1426] mr-2">11:00 AM</span> Design &amp; BOQ sign-off for new enquiries</div>
-                <div><span class="font-mono font-semibold text-[#6b1426] mr-2">12:30 PM</span> Purchase PO approvals &amp; vendor rates</div>
-                <div><span class="font-mono font-semibold text-[#6b1426] mr-2">03:00 PM</span> Accounts – payments, collections, cash flow</div>
-                <div><span class="font-mono font-semibold text-[#6b1426] mr-2">05:30 PM</span> Marketing leads &amp; HR hiring update</div>
-              </div>
               ${state.adminPage === 'cover' ? '<div class="mt-auto pt-2.5 border-t border-slate-100"><button type="button" data-open-md="md1" class="px-3.5 py-1.5 rounded-lg border border-[#6b1426]/25 bg-rose-50/50 text-xs font-semibold text-[#6b1426] hover:bg-rose-100 transition">Open MD 1 page →</button></div>' : ''}
             </div>
           </div>`;
       }
-      if (state.adminPage === 'cover' || state.adminPage === 'md2') {
+      if (state.adminPage === 'cover') {
         html += `
           <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col">
-            <div class="bg-gradient-to-r from-slate-900 to-slate-800 text-white p-4 flex items-center justify-between">
+            <div class="bg-gradient-to-r from-[#6b1426] to-[#881b31] text-white p-4 flex items-center justify-between">
               <div class="flex items-center gap-3">
                 <span class="w-10 h-10 rounded-full bg-white text-slate-900 font-bold text-xs flex items-center justify-center ring-2 ring-white/25 shrink-0">MD2</span>
                 <div>
@@ -2502,16 +2579,6 @@ function doPost(e) {
                 <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-100"><div class="text-base font-bold text-[#6b1426]">${md2Tasks.filter(t=>t.approvalState==='Pending').length}</div><div class="text-[10px] text-[#6b1426] uppercase">Approvals</div></div>
               </div>
               <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-slate-800" style="width:${md2Prog}%"></div></div>
-              <div class="flex flex-wrap gap-1.5">
-                ${['Production','Quality','Dispatch','Site Installation','MIS & IT'].map(d => `<span class="px-2.5 py-0.5 rounded-full border border-slate-200 text-xs font-medium text-slate-700">${d}</span>`).join('')}
-              </div>
-              <div class="text-xs text-slate-600 space-y-1 pt-1">
-                <div><span class="font-mono font-semibold text-slate-800 mr-2">09:30 AM</span> Production plan &amp; shop-floor tonnage target</div>
-                <div><span class="font-mono font-semibold text-slate-800 mr-2">11:00 AM</span> Quality inspection &amp; NCR review</div>
-                <div><span class="font-mono font-semibold text-slate-800 mr-2">12:30 PM</span> Store stock &amp; material issue check</div>
-                <div><span class="font-mono font-semibold text-slate-800 mr-2">03:00 PM</span> Dispatch &amp; site installation progress call</div>
-                <div><span class="font-mono font-semibold text-slate-800 mr-2">05:30 PM</span> Maintenance log &amp; daily MIS closure</div>
-              </div>
               ${state.adminPage === 'cover' ? '<div class="mt-auto pt-2.5 border-t border-slate-100"><button type="button" data-open-md="md2" class="px-3.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-xs font-semibold text-slate-800 hover:bg-slate-100 transition">Open MD 2 page →</button></div>' : ''}
             </div>
           </div>`;
@@ -2553,18 +2620,12 @@ function doPost(e) {
                 <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-100"><div class="text-base font-bold text-[#6b1426]">${pApprovals}</div><div class="text-[10px] text-[#6b1426] uppercase">Approvals</div></div>
               </div>
               <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-[#6b1426]" style="width:${pProg}%"></div></div>
-              <div class="flex flex-wrap gap-1.5">
-                ${['Personal Schedule','MD-2 Priorities','Pending Sign-offs'].map(d => `<span class="px-2.5 py-0.5 rounded-full border border-slate-200 text-xs font-medium text-slate-700">${d}</span>`).join('')}
-              </div>
-              <div class="text-xs text-slate-600 space-y-1 pt-1">
-                ${execData.personalMd2Tasks.slice(0, 5).map(pt => `<div class="flex items-center justify-between gap-2"><div class="truncate"><span class="font-mono font-semibold text-[#6b1426] mr-2">${pt.time}</span>${pt.title}</div><span class="px-1.5 py-0.5 rounded text-[10px] font-semibold border shrink-0 ${statusBadgeClasses(pt.status)}">${pt.status}</span></div>`).join('')}
-              </div>
               <div class="mt-auto pt-2.5 border-t border-slate-100"><button type="button" data-open-md="personalMd2" class="px-3.5 py-1.5 rounded-lg border border-[#6b1426]/25 bg-rose-50/50 text-xs font-semibold text-[#6b1426] hover:bg-rose-100 transition">Open Personal (MD-2) →</button></div>
             </div>
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col">
-            <div class="bg-gradient-to-r from-slate-900 to-slate-800 text-white p-4 flex items-center justify-between">
+            <div class="bg-gradient-to-r from-[#6b1426] to-[#881b31] text-white p-4 flex items-center justify-between">
               <div class="flex items-center gap-3">
                 <span class="w-10 h-10 rounded-full bg-white text-slate-900 font-bold text-xs flex items-center justify-center ring-2 ring-white/25 shrink-0">ALL</span>
                 <div>
@@ -2585,15 +2646,6 @@ function doPost(e) {
                 <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-100"><div class="text-base font-bold text-[#6b1426]">${empPending}</div><div class="text-[10px] text-[#6b1426] uppercase">Pending</div></div>
               </div>
               <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-slate-800" style="width:${empProg}%"></div></div>
-              <div class="flex flex-wrap gap-1.5">
-                ${employees.slice(0, 6).map(e => `<span class="px-2.5 py-0.5 rounded-full border border-slate-200 text-xs font-medium text-slate-700">${e.name}</span>`).join('')}
-              </div>
-              <div class="text-xs text-slate-600 space-y-1 pt-1">
-                ${recentEmpTasks.map(t => {
-                  const emp = getEmployee(t.employeeId);
-                  return `<div class="flex items-center justify-between gap-2"><div class="truncate"><span class="font-semibold text-slate-800 mr-2">${emp.name}</span>${t.description}</div><span class="px-1.5 py-0.5 rounded text-[10px] font-semibold border shrink-0 ${statusBadgeClasses(t.status)}">${t.status}</span></div>`;
-                }).join('')}
-              </div>
               <div class="mt-auto pt-2.5 border-t border-slate-100 flex flex-wrap gap-2">
                 <button type="button" data-open-md="allEmployees" class="px-3.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-xs font-semibold text-slate-800 hover:bg-slate-100 transition">Open All-Employee Tasks →</button>
                 <button type="button" id="coverCardAddTaskBtn" class="px-3.5 py-1.5 rounded-lg bg-[#6b1426] text-white text-xs font-semibold hover:bg-[#530f1d] shadow-sm transition">+ Add Daily Task</button>
@@ -2649,52 +2701,11 @@ function doPost(e) {
                 <h3 class="text-base font-bold text-slate-900">${mdLabel}</h3>
                 <p class="text-xs text-slate-500">Showing ${scopedTasks.length} task(s) assigned to ${mdFilter}</p>
               </div>
+              ${taskChips(scopedTasks, pendingApprovals.length)}
               <button type="button" id="openMdScopedTaskModalBtn" style="display:none" class="px-3.5 py-1.5 rounded-lg bg-[#6b1426] text-white text-xs font-semibold hover:bg-[#530f1d]">+ Add ${mdFilter} Task</button>
             </div>
-            <form id="mdScopedQuickForm" class="flex flex-col sm:flex-row flex-wrap gap-2">
-              <input id="mdScopedTime" type="text" value="04:00 PM" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs w-24" required />
-              <select id="mdScopedCategory" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white">
-                ${(state.adminPage === 'md2' ? MAIN_CATEGORY_OVERVIEW[1].categories : MAIN_CATEGORY_OVERVIEW[0].categories).map(c => `<option value="${c}">${c}</option>`).join('')}
-              </select>
-              <input id="mdScopedTitle" type="text" placeholder="Add ${mdFilter} task..." class="flex-1 min-w-[160px] rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" required />
-              <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-700">+ Add</button>
-            </form>
-            <div class="overflow-x-auto border border-slate-200 rounded-xl">
-              <table class="min-w-full divide-y divide-slate-200 text-xs">
-                <thead class="bg-slate-900 text-white">
-                  <tr>
-                    <th class="px-3 py-2.5 text-left font-semibold uppercase">Sr &amp; Department</th>
-                    <th class="px-3 py-2.5 text-left font-semibold uppercase">Task Category / Responsibility</th>
-                    <th class="px-3 py-2.5 text-left font-semibold uppercase">Today's Key Task</th>
-                    <th class="px-3 py-2.5 text-left font-semibold uppercase">Assigned To</th>
-                    <th class="px-3 py-2.5 text-left font-semibold uppercase">Due</th>
-                    <th class="px-3 py-2.5 text-left font-semibold uppercase">Priority</th>
-                    <th class="px-3 py-2.5 text-left font-semibold uppercase">Status</th>
-                    <th class="px-3 py-2.5 text-left font-semibold uppercase">Progress</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100 bg-white">
-                  ${scopedTasks.map(t => `
-                    <tr class="hover:bg-slate-50">
-                      <td class="px-3 py-2.5 font-bold text-slate-900 whitespace-nowrap">${t.id} · ${t.dept}</td>
-                      <td class="px-3 py-2.5 text-slate-600 max-w-[180px]">${t.resp}</td>
-                      <td class="px-3 py-2.5 font-semibold text-slate-900 max-w-[240px]">${t.task}</td>
-                      <td class="px-3 py-2.5 text-slate-700 whitespace-nowrap">${t.owner}</td>
-                      <td class="px-3 py-2.5 font-mono text-slate-700 whitespace-nowrap">${t.due}</td>
-                      <td class="px-3 py-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded font-semibold ${t.priority==='High'?'bg-[#6b1426] text-white':'bg-rose-50 text-[#6b1426]'}">${t.priority}</span></td>
-                      <td class="px-3 py-2.5 whitespace-nowrap">
-                        <button type="button" data-exec-cycle="${t.id}" class="px-2 py-0.5 rounded-full font-semibold border cursor-pointer ${t.status==='Completed'?'bg-emerald-50 text-emerald-700 border-emerald-200':(t.status==='Delayed'?'bg-[#6b1426] text-white border-[#6b1426]':(t.status==='Awaiting Approval'?'bg-amber-50 text-amber-800 border-amber-200':'bg-rose-50 text-[#6b1426] border-rose-200'))}">${t.status}</button>
-                      </td>
-                      <td class="px-3 py-2.5 whitespace-nowrap">
-                        <div class="flex items-center gap-1.5">
-                          <div class="w-16 h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full ${t.progress>=60?'bg-[#6b1426]':'bg-slate-500'}" style="width:${t.progress}%"></div></div>
-                          <span class="font-semibold">${t.progress}%</span>
-                        </div>
-                      </td>
-                    </tr>`).join('')}
-                </tbody>
-              </table>
-            </div>
+            ${quickFormHTML('mdScopedQuickForm', 'mdScoped', 'Add ' + mdFilter + ' task...')}
+            ${pageTableHTML(execRows(scopedTasks))}
           </div>
 
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
@@ -2730,23 +2741,16 @@ function doPost(e) {
         const title = document.getElementById('mdScopedTitle').value.trim();
         if (!title) return;
         const isMd2 = state.adminPage === 'md2';
+        const empPick = document.getElementById('mdScopedEmployee').value;
+        if (!empPick) { showToast('Pehle Employee chunein'); return; }
+        const emp = getEmployee(empPick);
+        const st = document.getElementById('mdScopedStatus').value;
+        const nextId = Math.max(0, ...execData.deptTasks.map(t => Number(t.id) || 0)) + 1;
         execData.deptTasks.push({
-          id: String(execData.deptTasks.length + 1).padStart(2, '0'),
-          md: isMd2 ? 'MD 2' : 'MD 1',
-          dept: isMd2 ? 'Operations' : 'Management',
-          resp: document.getElementById('mdScopedCategory').value || 'General',
-          task: title,
-          carried: '',
-          owner: isMd2 ? 'MD 2' : 'MD 1',
-          due: document.getElementById('mdScopedTime').value.trim() || '04:00 PM',
-          dueMin: 960,
-          priority: 'High',
-          status: 'In Progress',
-          progress: 25,
-          approval: '',
-          approvalAmount: '',
-          approvalState: 'None',
-          approvalNote: ''
+          id: String(nextId), md: isMd2 ? 'MD 2' : 'MD 1', dept: emp.dept, resp: emp.dept, task: title, carried: '',
+          owner: emp.name, due: nowTimeLabel(), dueMin: 960, priority: 'Medium', status: st,
+          progress: st === 'Completed' ? 100 : (st === 'Pending' ? 0 : 25),
+          approval: '', approvalAmount: '', approvalState: 'None', approvalNote: ''
         });
         saveExecData();
         renderAdminExecView();
@@ -2817,27 +2821,20 @@ function doPost(e) {
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
           <div class="lg:col-span-7 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <h3 class="text-base font-bold text-slate-900">Personal (MD-2) Daily Tasks</h3>
-            <form id="personalMd2Form" class="flex flex-col sm:flex-row flex-wrap gap-2">
-              <input id="pMd2Time" type="text" value="04:00 PM" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs w-24" required />
-              <select id="pMd2Category" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white">
-                ${MAIN_CATEGORY_OVERVIEW[2].categories.map(c => `<option value="${c}">${c}</option>`).join('')}
-              </select>
-              <input id="pMd2Title" type="text" placeholder="Add personal MD-2 task..." class="flex-1 min-w-[160px] rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" required />
-              <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-700">+ Add</button>
-            </form>
-            <div class="divide-y divide-slate-100">
-              ${execData.personalMd2Tasks.map(t => `
-                <div class="py-2.5 flex items-center justify-between gap-2">
-                  <div class="min-w-0">
-                    <div class="text-xs font-semibold text-slate-900"><span class="font-mono text-[#6b1426] mr-2">${t.time}</span>${t.title} ${t.category ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-medium">${t.category}</span>` : ''}</div>
-                  </div>
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" data-pmd2-cycle="${t.id}" class="px-2 py-0.5 rounded-md text-[11px] font-semibold border ${statusBadgeClasses(t.status)}">${t.status}</button>
-                    <button type="button" data-pmd2-del="${t.id}" title="Delete" class="p-1 rounded-md text-slate-400 hover:text-rose-600">${ICON_DELETE}</button>
-                  </div>
-                </div>`).join('')}
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div><h3 class="text-base font-bold text-slate-900">Personal (MD-2) Daily Tasks</h3><p class="text-xs text-slate-500">Showing ${execData.personalMd2Tasks.length} task(s)</p></div>
+              ${taskChips(execData.personalMd2Tasks, md2Approvals.length)}
             </div>
+            <form id="personalMd2Form" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <div class="relative sm:col-span-8"><input id="pMd2Title" type="text" placeholder="Task work description (mic ya type)..." class="w-full rounded-lg border border-slate-300 pl-2.5 pr-16 py-1.5 text-xs" required />${voiceBtnsHTML('pMd2Title')}</div>
+              <select id="pMd2Status" class="sm:col-span-3 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white"><option value="Pending">Pending</option><option value="In Progress">In Progress</option><option value="Completed">Completed</option></select>
+              <button type="submit" class="sm:col-span-1 px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-700">+ Add</button>
+            </form>
+            ${pageTableHTML(execData.personalMd2Tasks.map((t, i) => ({
+              sr: String(i + 1).padStart(2, '0'), who: 'MD 2', task: t.title, due: t.time, priority: t.priority || 'Medium', progress: progressOf(t.status),
+              status: `<button type="button" data-pmd2-cycle="${t.id}" class="px-2 py-0.5 rounded-full font-semibold border cursor-pointer ${statusBadgeClasses(t.status)}">${t.status}</button>`,
+              actions: iconBtn(`data-pmd2-edit="${t.id}"`, 'Edit task', 'border-slate-200 text-slate-600 hover:bg-slate-100', ICON_EDIT) + iconBtn(`data-pmd2-del="${t.id}"`, 'Delete task', 'border-transparent text-slate-400 hover:text-rose-600 hover:bg-rose-50', ICON_DELETE)
+            })))}
           </div>
           <div class="lg:col-span-5 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
             <div class="flex items-center justify-between">
@@ -2861,7 +2858,7 @@ function doPost(e) {
         e.preventDefault();
         const title = document.getElementById('pMd2Title').value.trim();
         if (!title) return;
-        execData.personalMd2Tasks.push({ id: Date.now(), time: document.getElementById('pMd2Time').value.trim() || '04:00 PM', category: document.getElementById('pMd2Category').value || 'Personal Routine', title, status: 'Pending', priority: 'High' });
+        execData.personalMd2Tasks.push({ id: Date.now(), time: nowTimeLabel(), category: 'Personal', title, status: document.getElementById('pMd2Status').value, priority: 'Medium' });
         saveExecData();
         renderPersonalMd2(container);
       });
@@ -3518,6 +3515,7 @@ function doPost(e) {
 
     // Google Sheet Sync Logic
     const DEFAULT_SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbwdH8TThtYgEJBOa5TkJ1v26ikOHic-6BIu4VQJKD_bkxcnUfBCy_GsIajuWr5N4aEsqA/exec';
+    const SHOW_OVERVIEW_PAGE = false;   // true = add "Complete Task Overview" back to the Admin dropdowns (it holds the unified table, approval icons and quick-add row)
     const FORCE_DEFAULT_API = true;   // true = every device uses DEFAULT_SHEET_API_URL (no per-device mismatch)
     let sheetApiUrl = FORCE_DEFAULT_API ? DEFAULT_SHEET_API_URL : (loadPref(API_URL_KEY, '') || DEFAULT_SHEET_API_URL);
     const syncModal = document.getElementById('syncModal');
@@ -3583,7 +3581,15 @@ function doPost(e) {
           return;
         }
         lastSyncHash = hash;
+        const cleanTime = (v) => {
+          const m = String(v || '').match(/(?:1899|1900).*?(\d{2}):(\d{2}):\d{2}/);
+          if (!m) return v;
+          const h = Number(m[1]), ap = h >= 12 ? 'PM' : 'AM';
+          return String(h % 12 || 12).padStart(2, '0') + ':' + m[2] + ' ' + ap;
+        };
         if (json.execData && json.execData.deptTasks) {
+          json.execData.deptTasks.forEach(t => { t.due = cleanTime(t.due); });
+          (json.execData.personalMd2Tasks || []).forEach(p => { p.time = cleanTime(p.time); });
           execData = json.execData;
           try { localStorage.setItem(MD_EXEC_KEY, JSON.stringify(execData)); } catch (e) {}
         }
@@ -4110,31 +4116,35 @@ function doPost(e) {
       document.getElementById('kpiEditModal').classList.add('hidden');
     });
 
-    // ===== Voice input for Task Work Description (हिंदी + English) =====
+    // ===== Voice input (हिंदी + English) for every mic button =====
     (function () {
-      const btn = document.getElementById('sfMicBtn');
-      const langBtn = document.getElementById('sfMicLang');
-      const hint = document.getElementById('sfMicHint');
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!btn) return;
-      if (!SR) { btn.style.display = 'none'; langBtn.style.display = 'none'; return; }
+      if (!SR) {
+        const st = document.createElement('style');
+        st.textContent = '[data-voice-for],[data-voice-lang]{display:none!important}';
+        document.head.appendChild(st);
+        return;
+      }
       const LANGS = [['hi-IN', 'हि'], ['en-IN', 'EN']];
-      let li = 0, rec = null, listening = false, base = '', finalText = '';
-      function join(a, b) { return (a + ' ' + b).replace(/\s+/g, ' ').trim(); }
-      function ui(on) {
-        listening = on;
+      let li = 0, rec = null, activeBtn = null, base = '', finalText = '';
+      const join = (a, b) => (a + ' ' + b).replace(/\s+/g, ' ').trim();
+      function ui(btn, on) {
+        if (!btn) return;
         btn.style.background = on ? '#dc2626' : '#fff';
         btn.style.color = on ? '#fff' : '#6b1426';
         btn.style.animation = on ? 'pulse 1.2s infinite' : '';
-        hint.classList.toggle('hidden', !on);
+        if (btn.dataset.voiceFor === 'sfDesc') document.getElementById('sfMicHint').classList.toggle('hidden', !on);
       }
       function stop() { try { rec && rec.stop(); } catch (e) {} }
-      function start() {
+      function start(btn) {
+        const input = document.getElementById(btn.dataset.voiceFor);
+        if (!input) return;
         rec = new SR();
+        activeBtn = btn;
         rec.lang = LANGS[li][0];
         rec.interimResults = true;
         rec.continuous = true;
-        base = sfDesc.value.trim();
+        base = input.value.trim();
         finalText = '';
         rec.onresult = (e) => {
           let interim = '';
@@ -4142,22 +4152,27 @@ function doPost(e) {
             const r = e.results[i];
             if (r.isFinal) finalText = join(finalText, r[0].transcript); else interim += r[0].transcript;
           }
-          sfDesc.value = join(base, join(finalText, interim));
+          input.value = join(base, join(finalText, interim));
         };
         rec.onerror = (e) => {
           if (e.error === 'not-allowed' || e.error === 'service-not-allowed') showToast('Mic permission allow karein (browser settings)');
           else if (e.error === 'no-speech') showToast('Awaaz nahi mili, dobara try karein');
           else if (e.error !== 'aborted') showToast('Voice error: ' + e.error);
         };
-        rec.onend = () => ui(false);
-        try { rec.start(); ui(true); } catch (e) { ui(false); }
+        rec.onend = () => { ui(btn, false); if (activeBtn === btn) { activeBtn = null; rec = null; } };
+        try { rec.start(); ui(btn, true); } catch (e) { ui(btn, false); activeBtn = null; }
       }
-      btn.addEventListener('click', () => { listening ? stop() : start(); });
-      langBtn.addEventListener('click', () => {
-        li = (li + 1) % LANGS.length;
-        langBtn.textContent = LANGS[li][1];
-        showToast('Voice: ' + (li === 0 ? 'हिंदी + English' : 'English'));
-        if (listening) { stop(); setTimeout(start, 300); }
+      document.addEventListener('click', (e) => {
+        const lang = e.target.closest('[data-voice-lang]');
+        const mic = e.target.closest('[data-voice-for]');
+        if (lang) {
+          li = (li + 1) % LANGS.length;
+          document.querySelectorAll('[data-voice-lang]').forEach(b => { b.textContent = LANGS[li][1]; });
+          showToast('Voice: ' + (li === 0 ? 'हिंदी + English' : 'English'));
+          if (activeBtn) { const b = activeBtn; stop(); setTimeout(() => start(b), 300); }
+        } else if (mic) {
+          if (activeBtn === mic) stop(); else { stop(); start(mic); }
+        }
       });
       sfForm.addEventListener('submit', stop);
     })();
@@ -4165,6 +4180,67 @@ function doPost(e) {
     document.getElementById('adminPageSelect').addEventListener('change', e => {
       const b = document.querySelector('[data-admin-page="' + e.target.value + '"]');
       if (b) b.click();
+    });
+
+    document.getElementById('adminListSelect').addEventListener('change', e => {
+      if (state.role !== 'admin') return;
+      const page = e.target.value;   // read first: switching mode re-syncs this dropdown
+      if (state.mode !== 'dashboard') setMode('dashboard');
+      const tab = document.querySelector('[data-admin-page="' + page + '"]');
+      if (tab) tab.click();
+    });
+
+    // Admin (All) dropdown: MD 1 / MD 2 / Personal / All-Employee Tasks
+    (function () {
+      if (SHOW_OVERVIEW_PAGE) {
+        const o = document.createElement('option'); o.value = 'cover'; o.textContent = 'Complete Task Overview';
+        document.getElementById('adminPageSelect').prepend(o);
+        document.getElementById('adminListSelect').prepend(o.cloneNode(true));
+        const b = document.createElement('button'); b.type = 'button'; b.dataset.adminMenu = 'cover'; b.textContent = 'Complete Task Overview';
+        b.className = 'block w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100';
+        document.getElementById('adminMenu').prepend(b);
+      }
+      const btn = document.getElementById('roleAdminBtn');
+      const menu = document.getElementById('adminMenu');
+      // Admin still needs the password (existing handler); the menu opens only once logged in as Admin
+      btn.addEventListener('click', () => { if (state.role === 'admin') menu.classList.toggle('hidden'); else menu.classList.add('hidden'); });
+      menu.addEventListener('click', (e) => {
+        const it = e.target.closest('[data-admin-menu]');
+        if (!it) return;
+        if (state.role !== 'admin') { menu.classList.add('hidden'); return; }
+        if (state.mode !== 'dashboard') setMode('dashboard');
+        const tab = document.querySelector('[data-admin-page="' + it.dataset.adminMenu + '"]');
+        if (tab) tab.click();
+        menu.classList.add('hidden');
+      });
+      document.addEventListener('click', (e) => {
+        if (!menu.classList.contains('hidden') && !e.target.closest('#adminMenu') && !e.target.closest('#roleAdminBtn')) menu.classList.add('hidden');
+      });
+    })();
+
+    document.addEventListener('click', e => {
+      const ed = e.target.closest('[data-exec-edit]'), del = e.target.closest('[data-exec-del]');
+      const pe = e.target.closest('[data-pmd2-edit]');
+      if (pe) {
+        const t = execData.personalMd2Tasks.find(x => String(x.id) === String(pe.dataset.pmd2Edit));
+        const v = t && window.prompt('Edit task', t.title);
+        if (v && v.trim()) { t.title = v.trim(); saveExecData(); renderAll(); showToast('Task updated'); }
+        return;
+      }
+      if (!ed && !del) return;
+      const id = (ed || del).dataset.execEdit || (ed || del).dataset.execDel;
+      const t = execData.deptTasks.find(x => String(x.id) === String(id));
+      if (!t) return;
+      if (ed) {
+        const v = window.prompt('Edit task', t.task);
+        if (!v || !v.trim()) return;
+        t.task = v.trim(); showToast('Task updated');
+      } else {
+        if (!window.confirm('Delete this task?')) return;
+        execData.deptTasks = execData.deptTasks.filter(x => x !== t); showToast('Task deleted');
+      }
+      saveExecData();
+      renderAll();
     });
 
     // Pending Approval icons (admin): approve / reject / reopen
