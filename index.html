@@ -45,6 +45,7 @@
   .unified-tbl th:nth-child(1), .unified-tbl th:nth-child(2), .unified-tbl th:nth-child(6),
     .unified-tbl td:nth-child(1):not([colspan]), .unified-tbl td:nth-child(2):not([colspan]), .unified-tbl td:nth-child(6):not([colspan]) { display: none; }
     @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .55 } }
+    [data-sf-delete], [data-delete], [data-conn-del], [data-exec-del], [data-pmd2-del] { display: none !important; }
     html, body { min-height: 100%; }
     body { min-height: 100dvh; overflow-x: hidden; -webkit-text-size-adjust: 100%; padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
     .overflow-x-auto { -webkit-overflow-scrolling: touch; }
@@ -492,47 +493,34 @@
       </div>
       <form id="editTaskForm" class="space-y-3.5">
         <input id="editTaskId" type="hidden" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="editTaskEmployee" class="block text-xs font-semibold text-slate-600 mb-1">Employee</label>
-            <select id="editTaskEmployee" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm min-h-[42px] disabled:bg-slate-100"></select>
-          </div>
-          <div>
-            <label for="editTaskDate" class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
-            <input id="editTaskDate" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm min-h-[42px]" />
-          </div>
+        <div id="editTaskEmployeeWrap">
+          <label for="editTaskEmployee" class="block text-xs font-semibold text-slate-600 mb-1">Employee</label>
+          <select id="editTaskEmployee" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-base sm:text-sm min-h-[44px] disabled:bg-slate-100"></select>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="editTaskDepartment" class="block text-xs font-semibold text-slate-600 mb-1">Department</label>
-            <select id="editTaskDepartment" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm min-h-[42px]"></select>
-          </div>
-          <div>
-            <label for="editTaskCategory" class="block text-xs font-semibold text-slate-600 mb-1">Task Category</label>
-            <select id="editTaskCategory" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm min-h-[42px]"></select>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="sm:col-span-1">
-            <label for="editTaskStatus" class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
-            <select id="editTaskStatus" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm min-h-[42px]">
-              <option value="Pending">Pending</option>
-              <option value="In Progress">In Progress</option>
-              <option value="Completed">Completed</option>
-            </select>
-          </div>
-          <div class="sm:col-span-1">
-            <label for="editTaskHours" class="block text-xs font-semibold text-slate-600 mb-1">Hours</label>
-            <input id="editTaskHours" type="number" step="0.5" min="0.5" max="12" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm min-h-[42px]" />
+        <div>
+          <label for="editTaskDesc" class="block text-xs font-semibold text-slate-600 mb-1">Task Work Description</label>
+          <div class="relative">
+            <textarea id="editTaskDesc" rows="4" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 pr-24 text-base sm:text-sm min-h-[110px] resize-y"></textarea>
+            <div class="absolute right-2 bottom-2 flex items-center gap-1.5">
+              <button type="button" data-voice-lang class="h-8 min-w-[2rem] px-1.5 rounded-full border border-slate-200 bg-white text-[11px] font-bold text-slate-600" title="Voice language">हि</button>
+              <button type="button" data-voice-for="editTaskDesc" class="h-8 w-8 rounded-full border border-slate-200 bg-white text-[#6b1426] flex items-center justify-center" title="Voice input (हिंदी + English)" aria-label="Voice input"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button>
+            </div>
           </div>
         </div>
         <div>
-          <label for="editTaskDesc" class="block text-xs font-semibold text-slate-600 mb-1">Task Description</label>
-          <input id="editTaskDesc" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm min-h-[42px]" />
+          <label for="editTaskStatus" class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+          <select id="editTaskStatus" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-base sm:text-sm min-h-[44px]">
+            <option value="Pending">Pending</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+        <div style="display:none">
+          <input id="editTaskDate" type="date" /><select id="editTaskDepartment"></select><select id="editTaskCategory"></select><input id="editTaskHours" type="number" step="0.5" />
         </div>
         <div class="flex items-center justify-end gap-2 pt-2">
-          <button id="cancelEditModalBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-[#6b1426] text-white text-sm font-semibold hover:bg-[#530f1d]">Save Changes</button>
+          <button id="cancelEditModalBtn" type="button" class="px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="px-4 py-2.5 min-h-[44px] rounded-xl bg-[#6b1426] text-white text-sm font-semibold hover:bg-[#530f1d]">Save Changes</button>
         </div>
       </form>
     </div>
@@ -1396,7 +1384,7 @@ function doPost(e) {
 
     let state = {
       role: loadPref(ROLE_PREF_KEY, 'employee'), // 'employee' (self-only) | 'admin' (all show & modify)
-      adminPage: 'md1', // 'cover' | 'md1' | 'md2' | 'personalMd2' | 'allEmployees'
+      adminPage: 'cover', // 'cover' | 'md1' | 'md2' | 'personalMd2' | 'allEmployees'
       execSearch: '',
       execDept: 'ALL',
       execPriority: 'ALL',
@@ -1531,8 +1519,7 @@ function doPost(e) {
         actions: (admin && t.approvalState === 'Pending'
             ? iconBtn(`data-ap-ok="${t.id}"`, 'Approve', 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100', IC_OK) +
               iconBtn(`data-ap-no="${t.id}"`, 'Reject', 'border-red-200 bg-red-50 text-red-700 hover:bg-red-100', IC_NO) : '') +
-          iconBtn(`data-exec-edit="${t.id}"`, 'Edit task', 'border-slate-200 text-slate-600 hover:bg-slate-100', ICON_EDIT) +
-          iconBtn(`data-exec-del="${t.id}"`, 'Delete task', 'border-transparent text-slate-400 hover:text-rose-600 hover:bg-rose-50', ICON_DELETE)
+          iconBtn(`data-exec-edit="${t.id}"`, 'Edit task', 'border-slate-200 text-slate-600 hover:bg-slate-100', ICON_EDIT)
       }));
     }
 
@@ -1562,23 +1549,53 @@ function doPost(e) {
       showToast('Task removed');
     }
 
+    let editMode = 'task', editInitialEmp = '';
+    function prepEditModal(showEmployee, blankOption) {
+      const sel = document.getElementById('editTaskEmployee');
+      [...sel.options].filter(o => o.value === '').forEach(o => o.remove());
+      if (blankOption) sel.insertBefore(new Option('Select Employee (optional)', ''), sel.firstChild);
+      document.getElementById('editTaskEmployeeWrap').style.display = showEmployee ? '' : 'none';
+      sel.disabled = false;
+    }
+    function showEditModal() {
+      editTaskModal.classList.remove('hidden');
+      editTaskModal.classList.add('flex');
+    }
     function openEditModal(taskId) {
       const t = tasks.find(x => x.id === taskId);
       if (!t) return;
+      editMode = 'task';
+      prepEditModal(true, false);
       document.getElementById('editTaskId').value = t.id;
       const editEmpSelect = document.getElementById('editTaskEmployee');
       editEmpSelect.value = t.employeeId;
       editEmpSelect.disabled = state.role === 'employee';
-      document.getElementById('editTaskDate').value = t.date;
-      const empObj = getEmployee(t.employeeId);
-      const inferredDept = t.department || inferDeptForCategory(t.category, empObj.dept);
-      document.getElementById('editTaskDepartment').value = inferredDept;
-      populateCategorySelectForDept(document.getElementById('editTaskCategory'), inferredDept, t.category);
       document.getElementById('editTaskStatus').value = t.status;
-      document.getElementById('editTaskHours').value = t.hours || 1.0;
       document.getElementById('editTaskDesc').value = t.description;
-      editTaskModal.classList.remove('hidden');
-      editTaskModal.classList.add('flex');
+      showEditModal();
+    }
+    function openExecEdit(id) {
+      const t = execData.deptTasks.find(x => String(x.id) === String(id));
+      if (!t) return;
+      editMode = 'exec';
+      prepEditModal(true, true);
+      document.getElementById('editTaskId').value = t.id;
+      const match = employees.find(e => e.name === t.owner);
+      editInitialEmp = match ? match.id : '';
+      document.getElementById('editTaskEmployee').value = editInitialEmp;
+      document.getElementById('editTaskStatus').value = ['Pending', 'In Progress', 'Completed'].includes(t.status) ? t.status : 'In Progress';
+      document.getElementById('editTaskDesc').value = t.task;
+      showEditModal();
+    }
+    function openPmdEdit(id) {
+      const t = execData.personalMd2Tasks.find(x => String(x.id) === String(id));
+      if (!t) return;
+      editMode = 'pmd';
+      prepEditModal(false, false);
+      document.getElementById('editTaskId').value = t.id;
+      document.getElementById('editTaskStatus').value = ['Pending', 'In Progress', 'Completed'].includes(t.status) ? t.status : 'Pending';
+      document.getElementById('editTaskDesc').value = t.title;
+      showEditModal();
     }
 
     function closeEditModal() {
@@ -1722,8 +1739,8 @@ function doPost(e) {
         loggedInEmployee.appendChild(new Option(`${emp.name} (${emp.dept})`, emp.id));
         employeeFilter.appendChild(new Option(`${emp.name} (${emp.dept})`, emp.id));
         document.getElementById('newTaskEmployee').appendChild(new Option(`${emp.name} — ${emp.role}`, emp.id));
-        document.getElementById('editTaskEmployee').appendChild(new Option(`${emp.name} — ${emp.role}`, emp.id));
-        sfEmployee.appendChild(new Option(`${emp.name} (${emp.dept})`, emp.id));
+        document.getElementById('editTaskEmployee').appendChild(new Option(emp.name, emp.id));
+        sfEmployee.appendChild(new Option(emp.name, emp.id));
       });
       if (employees.some(e => e.id === prevLogged)) {
         loggedInEmployee.value = prevLogged;
@@ -1836,7 +1853,7 @@ function doPost(e) {
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" data-sf-cycle="${t.id}" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${statusBadgeClasses(t.status)}">${t.status}</button>
             <button type="button" data-sf-edit="${t.id}" title="Edit task" aria-label="Edit task" class="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 transition">${ICON_EDIT}</button>
-            <button type="button" data-sf-delete="${t.id}" title="Delete task" aria-label="Delete task" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">${ICON_DELETE}</button>
+            
           </div>
         </div>
       `).join('');
@@ -1951,7 +1968,7 @@ function doPost(e) {
                 <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
                   <button type="button" data-cycle="${t.id}" class="px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer transition ${statusBadgeClasses(t.status)}">${t.status}</button>
                   <button type="button" data-edit="${t.id}" title="Edit task" aria-label="Edit task" class="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 transition">${ICON_EDIT}</button>
-                  <button type="button" data-delete="${t.id}" title="Delete task" aria-label="Delete task" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">${ICON_DELETE}</button>
+                  
                 </div>
               </li>
             `).join('')}
@@ -2020,7 +2037,7 @@ function doPost(e) {
                   <div class="flex items-center gap-1 shrink-0">
                     <button type="button" data-cycle="${t.id}" class="px-2 py-0.5 rounded-md text-[11px] font-semibold border ${statusBadgeClasses(t.status)}">${t.status}</button>
                     <button type="button" data-edit="${t.id}" title="Edit task" aria-label="Edit task" class="p-1 rounded-md border border-slate-200 text-slate-600 hover:bg-slate-100">${ICON_EDIT}</button>
-                    <button type="button" data-delete="${t.id}" title="Delete task" aria-label="Delete task" class="p-1 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50">${ICON_DELETE}</button>
+                    
                   </div>
                 </div>`;
             });
@@ -2065,7 +2082,7 @@ function doPost(e) {
       wrapper.innerHTML = headHTML + pageTableHTML(sorted.map((t, i) => ({
         sr: String(i + 1).padStart(2, '0'), who: (getEmployee(t.employeeId) || { name: t.employeeId }).name, task: t.description, due: t.date, priority: 'Medium', progress: progressOf(t.status),
         status: `<button type="button" data-cycle="${t.id}" class="px-2 py-0.5 rounded-full font-semibold border cursor-pointer ${statusBadgeClasses(t.status)}">${t.status}</button>`,
-        actions: iconBtn(`data-edit="${t.id}"`, 'Edit task', 'border-slate-200 text-slate-600 hover:bg-slate-100', ICON_EDIT) + iconBtn(`data-delete="${t.id}"`, 'Delete task', 'border-transparent text-slate-400 hover:text-rose-600 hover:bg-rose-50', ICON_DELETE)
+        actions: iconBtn(`data-edit="${t.id}"`, 'Edit task', 'border-slate-200 text-slate-600 hover:bg-slate-100', ICON_EDIT)
       })));
 
       mainViewContainer.innerHTML = '';
@@ -2317,7 +2334,7 @@ function doPost(e) {
                             <button type="button" data-conn-cycle="${t.id}" class="px-2 py-0.5 rounded-md text-[10px] font-semibold border cursor-pointer transition ${statusBadgeClasses(t.status)}">${t.status}</button>
                             <div class="flex items-center gap-1">
                               <button type="button" data-conn-edit="${t.id}" title="Edit task" class="p-1 rounded border border-slate-200 bg-white text-slate-600 hover:bg-slate-100">${ICON_EDIT}</button>
-                              <button type="button" data-conn-del="${t.id}" title="Delete task" class="p-1 rounded border border-slate-200 bg-white text-slate-500 hover:text-rose-600 hover:bg-rose-50">${ICON_DELETE}</button>
+                              
                             </div>
                           </div>
                         </div>
@@ -2373,7 +2390,7 @@ function doPost(e) {
                           ? approvalCellHTML(r)
                           : `<div class="inline-flex items-center gap-1">
                                <button type="button" data-conn-edit="${r.id}" title="Edit task" class="p-1 rounded border border-slate-200 bg-white text-slate-600 hover:bg-slate-100">${ICON_EDIT}</button>
-                               <button type="button" data-conn-del="${r.id}" title="Delete task" class="p-1 rounded border border-slate-200 bg-white text-slate-500 hover:text-rose-600 hover:bg-rose-50">${ICON_DELETE}</button>
+                               
                              </div>`
                         }
                       </td>
@@ -2845,7 +2862,7 @@ function doPost(e) {
             ${pageTableHTML(execData.personalMd2Tasks.map((t, i) => ({
               sr: String(i + 1).padStart(2, '0'), who: 'MD 2', task: t.title, due: t.time, priority: t.priority || 'Medium', progress: progressOf(t.status),
               status: `<button type="button" data-pmd2-cycle="${t.id}" class="px-2 py-0.5 rounded-full font-semibold border cursor-pointer ${statusBadgeClasses(t.status)}">${t.status}</button>`,
-              actions: iconBtn(`data-pmd2-edit="${t.id}"`, 'Edit task', 'border-slate-200 text-slate-600 hover:bg-slate-100', ICON_EDIT) + iconBtn(`data-pmd2-del="${t.id}"`, 'Delete task', 'border-transparent text-slate-400 hover:text-rose-600 hover:bg-rose-50', ICON_DELETE)
+              actions: iconBtn(`data-pmd2-edit="${t.id}"`, 'Edit task', 'border-slate-200 text-slate-600 hover:bg-slate-100', ICON_EDIT)
             })))}
           </div>
           <div class="lg:col-span-5 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
@@ -3156,17 +3173,43 @@ function doPost(e) {
 
     editTaskForm.addEventListener('submit', e => {
       e.preventDefault();
-      const id = Number(document.getElementById('editTaskId').value);
-      const task = tasks.find(t => t.id === id);
-      if (!task) return;
-      task.employeeId = document.getElementById('editTaskEmployee').value;
-      task.date = document.getElementById('editTaskDate').value;
-      task.category = document.getElementById('editTaskCategory').value;
-      task.status = document.getElementById('editTaskStatus').value;
-      task.hours = parseFloat(document.getElementById('editTaskHours').value) || 1.0;
-      task.description = document.getElementById('editTaskDesc').value.trim();
-      saveTasks();
-      pushToSheet({ action: 'update', task });
+      const idRaw = document.getElementById('editTaskId').value;
+      const desc = document.getElementById('editTaskDesc').value.trim();
+      const status = document.getElementById('editTaskStatus').value;
+      if (!desc) return;
+      if (editMode === 'exec') {
+        const t = execData.deptTasks.find(x => String(x.id) === idRaw);
+        if (!t) return;
+        const empId = document.getElementById('editTaskEmployee').value;
+        if (empId !== editInitialEmp) {
+          const emp = empId ? getEmployee(empId) : null;
+          t.owner = emp ? emp.name : t.md;
+          t.dept = emp ? emp.dept : (t.md === 'MD 2' ? 'Operations' : 'Management');
+          t.resp = t.dept;
+        }
+        t.task = desc;
+        if (status !== t.status) {
+          t.status = status;
+          if (status === 'Completed') t.progress = 100;
+          else if (status === 'Pending') t.progress = 0;
+          else if (!t.progress || t.progress >= 100) t.progress = 25;
+        }
+        saveExecData();
+      } else if (editMode === 'pmd') {
+        const t = execData.personalMd2Tasks.find(x => String(x.id) === idRaw);
+        if (!t) return;
+        t.title = desc;
+        t.status = status;
+        saveExecData();
+      } else {
+        const task = tasks.find(t => String(t.id) === idRaw);
+        if (!task) return;
+        task.employeeId = document.getElementById('editTaskEmployee').value || task.employeeId;
+        task.status = status;
+        task.description = desc;
+        saveTasks();
+        pushToSheet({ action: 'update', task });
+      }
       closeEditModal();
       renderAll();
       showToast('Task updated');
@@ -3226,11 +3269,12 @@ function doPost(e) {
     }
 
     const CUSTOM_BASE_URL_KEY = 'hr_custom_base_url_v1';
+    let adminLinkPage = 'cover';
     function renderLinksModal() {
       const savedBase = loadPref(CUSTOM_BASE_URL_KEY, '');
       const base = (savedBase || getBaseUrl()).split('?')[0];
       const apiSuffix = sheetApiUrl ? `&api=${encodeURIComponent(sheetApiUrl)}` : '';
-      const adminUrl = `${base}?role=admin${apiSuffix}`;
+      const adminUrl = `${base}?role=admin&page=${adminLinkPage}${apiSuffix}`;
       let html = `
         <div class="p-3 rounded-xl border border-emerald-200 bg-emerald-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div class="min-w-0">
@@ -3253,6 +3297,12 @@ function doPost(e) {
           <div class="flex items-center gap-2 pt-1">
             <label for="editAdminPassInput" class="text-xs font-semibold text-purple-900">Admin Password:</label>
             <input id="editAdminPassInput" type="text" value="${ADMIN_PASSWORD}" class="rounded-lg border border-purple-300 bg-white px-2.5 py-1 text-xs font-mono w-36" />
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <label for="adminLinkPage" class="text-xs font-semibold text-purple-900 whitespace-nowrap">Admin Panel page:</label>
+            <select id="adminLinkPage" class="flex-1 min-w-0 rounded-lg border border-purple-300 bg-white px-2.5 py-1.5 text-xs font-medium">
+              ${[['cover', 'Complete Task Overview'], ['md1', 'MD 1 – Business & Growth'], ['md2', 'MD 2 – Operations & Execution'], ['personalMd2', 'Personal (MD-2)'], ['allEmployees', 'All-Employee Task']].map(p => `<option value="${p[0]}" ${p[0] === adminLinkPage ? 'selected' : ''}>${p[1]}</option>`).join('')}
+            </select>
           </div>
         </div>
         <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
@@ -3327,6 +3377,7 @@ function doPost(e) {
         });
         showToast('Passwords saved locally & synced to Google Sheet!');
       });
+      document.getElementById('adminLinkPage').addEventListener('change', e => { adminLinkPage = e.target.value; renderLinksModal(); });
       document.getElementById('previewAdminBtn').addEventListener('click', () => {
         closeLinksModal();
         promptAuth('admin', null, true, () => {
@@ -3519,6 +3570,8 @@ function doPost(e) {
           state.role = 'employee';
           promptAuth('admin', null, false, () => {
             setRole('admin');
+            const pg = params.get('page');
+            if (['cover', 'md1', 'md2', 'personalMd2', 'allEmployees'].includes(pg)) { state.adminPage = pg; setMode('dashboard'); }
             showToast('Admin dashboard unlocked!');
           });
         }
@@ -3527,7 +3580,7 @@ function doPost(e) {
 
     // Google Sheet Sync Logic
     const DEFAULT_SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbwdH8TThtYgEJBOa5TkJ1v26ikOHic-6BIu4VQJKD_bkxcnUfBCy_GsIajuWr5N4aEsqA/exec';
-    const SHOW_OVERVIEW_PAGE = false;   // true = add "Complete Task Overview" back to the Admin dropdowns (it holds the unified table, approval icons and quick-add row)
+    const SHOW_OVERVIEW_PAGE = true;   // true = add "Complete Task Overview" back to the Admin dropdowns (it holds the unified table, approval icons and quick-add row)
     const FORCE_DEFAULT_API = true;   // true = every device uses DEFAULT_SHEET_API_URL (no per-device mismatch)
     let sheetApiUrl = FORCE_DEFAULT_API ? DEFAULT_SHEET_API_URL : (loadPref(API_URL_KEY, '') || DEFAULT_SHEET_API_URL);
     const syncModal = document.getElementById('syncModal');
@@ -4236,28 +4289,10 @@ function doPost(e) {
     })();
 
     document.addEventListener('click', e => {
-      const ed = e.target.closest('[data-exec-edit]'), del = e.target.closest('[data-exec-del]');
+      const ed = e.target.closest('[data-exec-edit]');
       const pe = e.target.closest('[data-pmd2-edit]');
-      if (pe) {
-        const t = execData.personalMd2Tasks.find(x => String(x.id) === String(pe.dataset.pmd2Edit));
-        const v = t && window.prompt('Edit task', t.title);
-        if (v && v.trim()) { t.title = v.trim(); saveExecData(); renderAll(); showToast('Task updated'); }
-        return;
-      }
-      if (!ed && !del) return;
-      const id = (ed || del).dataset.execEdit || (ed || del).dataset.execDel;
-      const t = execData.deptTasks.find(x => String(x.id) === String(id));
-      if (!t) return;
-      if (ed) {
-        const v = window.prompt('Edit task', t.task);
-        if (!v || !v.trim()) return;
-        t.task = v.trim(); showToast('Task updated');
-      } else {
-        if (!window.confirm('Delete this task?')) return;
-        execData.deptTasks = execData.deptTasks.filter(x => x !== t); showToast('Task deleted');
-      }
-      saveExecData();
-      renderAll();
+      if (ed) openExecEdit(ed.dataset.execEdit);
+      else if (pe) openPmdEdit(pe.dataset.pmd2Edit);
     });
 
     // Pending Approval icons (admin): approve / reject / reopen
