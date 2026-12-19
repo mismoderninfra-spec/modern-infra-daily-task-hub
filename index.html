@@ -2,10 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#6b1426" />
+  <meta name="application-name" content="MIP Tasks" />
+  <meta name="apple-mobile-web-app-title" content="MIP Tasks" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <title>Modern Infra Projects — Daily Task Hub</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -40,6 +45,10 @@
   .unified-tbl th:nth-child(1), .unified-tbl th:nth-child(2), .unified-tbl th:nth-child(6),
     .unified-tbl td:nth-child(1):not([colspan]), .unified-tbl td:nth-child(2):not([colspan]), .unified-tbl td:nth-child(6):not([colspan]) { display: none; }
     @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .55 } }
+    html, body { min-height: 100%; }
+    body { min-height: 100dvh; overflow-x: hidden; -webkit-text-size-adjust: 100%; padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+    .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+    @media (max-width: 640px) { input, select, textarea { font-size: 16px !important; } }
 
     /* Brand palette taken from the MIP logo: maroon #6b1426 + grey #6b6b6b (applied on every page) */
     :root { --brand: #6b1426; --brand-dark: #530f1d; --brand-grey: #6b6b6b; --brand-tint: #fbeff1; }
@@ -202,7 +211,7 @@
             <div>
               <label for="sfDesc" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Task Work Description</label>
               <div class="relative">
-                <textarea id="sfDesc" rows="3" required placeholder="e.g. Completed BGV check & sent approval mail  (या mic दबाकर बोलें)" class="w-full rounded-xl border border-slate-300 bg-white pl-3 pr-20 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                <textarea id="sfDesc" rows="4" required placeholder="e.g. Completed BGV check & sent approval mail  (या mic दबाकर बोलें)" class="w-full rounded-xl border border-slate-300 bg-white pl-3 pr-20 py-2.5 min-h-[112px] text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
                 <div class="absolute right-2 bottom-2 flex items-center gap-1.5">
                   <button type="button" id="sfMicLang" data-voice-lang title="Voice language: हिंदी / English" class="h-8 min-w-[2rem] px-1.5 rounded-full border border-slate-200 bg-white text-[11px] font-bold text-slate-600">हि</button>
                   <button type="button" id="sfMicBtn" data-voice-for="sfDesc" title="Voice input (हिंदी + English)" aria-label="Voice input" class="h-8 w-8 rounded-full border border-slate-200 bg-white text-[#6b1426] flex items-center justify-center">
@@ -604,7 +613,7 @@
             <strong>1. Host Free on Any Site:</strong> Click <strong>Download App (.html)</strong>, rename it to <code class="bg-amber-100 px-1 rounded">index.html</code>, and drag-and-drop the folder onto <strong>Netlify Drop</strong> (<span class="font-mono">app.netlify.com/drop</span>), <strong>Vercel</strong>, or <strong>GitHub Pages</strong> to get your live <span class="font-mono">https://</span> link.
           </div>
           <div>
-            <strong>2. Use as an Android Mobile App:</strong> Share each employee's link (<span class="font-mono">?emp=EMP001&amp;api=...</span>) on WhatsApp. The employee opens it in <strong>Chrome on Android</strong> → taps <strong>⋮ (Menu)</strong> → <strong>Add to Home screen</strong>. It installs on their phone like an Android app and opens full-screen!
+            <strong>2. Use as an Android Mobile App:</strong> Share each employee's link (<span class="font-mono">?emp=EMP001&amp;api=...</span>) on WhatsApp. The employee opens it in <strong>Chrome on Android</strong> → taps <strong>⋮ (Menu)</strong> → <strong>Add to Home screen</strong>. It installs like an Android app, fits the screen automatically and opens straight on <strong>Self-Fill Task Work</strong>.
           </div>
           <div>
             <strong>3. Use as a PC Desktop App:</strong> Open the Admin or Employee link in <strong>Chrome or Edge on PC</strong> → click <strong>⋮ → Cast, save, and share → Create shortcut</strong> (check <em>Open as window</em>) to pin it to the Windows Desktop or Taskbar.
@@ -1580,6 +1589,8 @@ function doPost(e) {
     function showOnlyLoggedInUser() {
       const emp = getEmployee(state.loggedInEmployeeId);
       if (!emp) return;
+      const verified = authSession.unlockedEmps.includes(state.loggedInEmployeeId) || loadPref(EMP_PREF_KEY, '') === state.loggedInEmployeeId;
+      if (!verified) { loggedInEmployee.disabled = false; return; }
       loggedInEmployee.innerHTML = '';
       loggedInEmployee.appendChild(new Option(emp.name, emp.id));
       loggedInEmployee.value = emp.id;
@@ -2141,17 +2152,19 @@ function doPost(e) {
     }
 
     function voiceBtnsHTML(forId) {
-      return `<div class="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
-        <button type="button" data-voice-lang class="h-6 min-w-[1.6rem] px-1 rounded-full border border-slate-200 bg-white text-[10px] font-bold text-slate-600" title="Voice language">हि</button>
-        <button type="button" data-voice-for="${forId}" class="h-6 w-6 rounded-full border border-slate-200 bg-white text-[#6b1426] flex items-center justify-center" title="Voice input (हिंदी + English)" aria-label="Voice input"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button></div>`;
+      return `<div class="absolute right-2 bottom-2 flex items-center gap-1.5">
+        <button type="button" data-voice-lang class="h-8 min-w-[2rem] px-1.5 rounded-full border border-slate-200 bg-white text-[11px] font-bold text-slate-600" title="Voice language">हि</button>
+        <button type="button" data-voice-for="${forId}" class="h-8 w-8 rounded-full border border-slate-200 bg-white text-[#6b1426] flex items-center justify-center" title="Voice input (हिंदी + English)" aria-label="Voice input"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button></div>`;
     }
+    const QF_FIELD = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm min-h-[44px] focus:outline-none focus:ring-2 focus:ring-blue-500';
+    const QF_DESC = QF_FIELD + ' min-h-[96px] sm:min-h-[80px] pr-24 resize-y leading-snug';
     function quickFormHTML(formId, prefix, placeholder) {
       const empOpts = employees.map(e => `<option value="${e.id}">${e.name} (${e.dept})</option>`).join('');
-      return `<form id="${formId}" class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-2 border-t border-slate-100">
-        <select id="${prefix}Employee" required class="sm:col-span-3 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white"><option value="">Select Employee</option>${empOpts}</select>
-        <div class="relative sm:col-span-6"><input id="${prefix}Title" type="text" placeholder="${placeholder}" class="w-full rounded-lg border border-slate-300 pl-2.5 pr-16 py-1.5 text-xs" required />${voiceBtnsHTML(prefix + 'Title')}</div>
-        <select id="${prefix}Status" class="sm:col-span-2 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white"><option value="Pending">Pending</option><option value="In Progress">In Progress</option><option value="Completed">Completed</option></select>
-        <button type="submit" class="sm:col-span-1 px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-700">+ Add</button>
+      return `<form id="${formId}" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-3 border-t border-slate-100 items-start">
+        <select id="${prefix}Employee" class="sm:col-span-3 ${QF_FIELD}"><option value="">Select Employee (optional)</option>${empOpts}</select>
+        <div class="relative sm:col-span-6"><textarea id="${prefix}Title" rows="3" placeholder="${placeholder}" class="${QF_DESC}" required></textarea>${voiceBtnsHTML(prefix + 'Title')}</div>
+        <select id="${prefix}Status" class="sm:col-span-2 ${QF_FIELD}"><option value="Pending">Pending</option><option value="In Progress">In Progress</option><option value="Completed">Completed</option></select>
+        <button type="submit" class="sm:col-span-1 px-3 py-2.5 min-h-[44px] rounded-xl bg-slate-800 text-white text-sm font-semibold hover:bg-slate-700">+ Add</button>
       </form>`;
     }
     function nowTimeLabel() { return new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }); }
@@ -2742,8 +2755,7 @@ function doPost(e) {
         if (!title) return;
         const isMd2 = state.adminPage === 'md2';
         const empPick = document.getElementById('mdScopedEmployee').value;
-        if (!empPick) { showToast('Pehle Employee chunein'); return; }
-        const emp = getEmployee(empPick);
+        const emp = empPick ? getEmployee(empPick) : { name: isMd2 ? 'MD 2' : 'MD 1', dept: isMd2 ? 'Operations' : 'Management' };
         const st = document.getElementById('mdScopedStatus').value;
         const nextId = Math.max(0, ...execData.deptTasks.map(t => Number(t.id) || 0)) + 1;
         execData.deptTasks.push({
@@ -2825,10 +2837,10 @@ function doPost(e) {
               <div><h3 class="text-base font-bold text-slate-900">Personal (MD-2) Daily Tasks</h3><p class="text-xs text-slate-500">Showing ${execData.personalMd2Tasks.length} task(s)</p></div>
               ${taskChips(execData.personalMd2Tasks, md2Approvals.length)}
             </div>
-            <form id="personalMd2Form" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-              <div class="relative sm:col-span-8"><input id="pMd2Title" type="text" placeholder="Task work description (mic ya type)..." class="w-full rounded-lg border border-slate-300 pl-2.5 pr-16 py-1.5 text-xs" required />${voiceBtnsHTML('pMd2Title')}</div>
-              <select id="pMd2Status" class="sm:col-span-3 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white"><option value="Pending">Pending</option><option value="In Progress">In Progress</option><option value="Completed">Completed</option></select>
-              <button type="submit" class="sm:col-span-1 px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-700">+ Add</button>
+            <form id="personalMd2Form" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start">
+              <div class="relative sm:col-span-8"><textarea id="pMd2Title" rows="3" placeholder="Task work description (mic ya type)..." class="${QF_DESC}" required></textarea>${voiceBtnsHTML('pMd2Title')}</div>
+              <select id="pMd2Status" class="sm:col-span-3 ${QF_FIELD}"><option value="Pending">Pending</option><option value="In Progress">In Progress</option><option value="Completed">Completed</option></select>
+              <button type="submit" class="sm:col-span-1 px-3 py-2.5 min-h-[44px] rounded-xl bg-slate-800 text-white text-sm font-semibold hover:bg-slate-700">+ Add</button>
             </form>
             ${pageTableHTML(execData.personalMd2Tasks.map((t, i) => ({
               sr: String(i + 1).padStart(2, '0'), who: 'MD 2', task: t.title, due: t.time, priority: t.priority || 'Medium', progress: progressOf(t.status),
@@ -3614,7 +3626,6 @@ function doPost(e) {
               target.categories = r.categories;
             }
           });
-          if (typeof populateDepartmentDropdowns === 'function') populateDepartmentDropdowns();
           if (typeof renderSelfFillCategoryChips === 'function') renderSelfFillCategoryChips();
         }
         if (json.passwords) {
@@ -3628,6 +3639,7 @@ function doPost(e) {
         }
         tasks = json.tasks;
         saveTasks();
+        savePref('mip_last_sync', String(Date.now()));
         renderAll();
         updateSyncBadge(true, 'Synced ' + tasks.length + ' tasks - ' + stamp + ' [' + apiId() + (syncMode ? ' - ' + syncMode : '') + ']');
       } catch (err) {
@@ -3722,16 +3734,21 @@ function doPost(e) {
     document.getElementById('closeSyncModalBtn').addEventListener('click', closeSyncModal);
     document.getElementById('doneSyncModalBtn').addEventListener('click', closeSyncModal);
     document.getElementById('copyAppsScriptBtn').addEventListener('click', () => copyText(APPS_SCRIPT_CODE));
-    document.getElementById('downloadHtmlBtn').addEventListener('click', () => {
-      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8;' });
+    document.getElementById('downloadHtmlBtn').addEventListener('click', async () => {
+      let src = '';
+      try {
+        const r = await fetch(window.location.href.split('#')[0].split('?')[0], { cache: 'no-store' });
+        src = await r.text();
+      } catch (e) {}
+      if (!/<title>/i.test(src) || !/APPS_SCRIPT_CODE/.test(src)) src = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([src], { type: 'text/html;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'modern_infra_projects_daily_tasks.html';
+      a.download = 'MIP_Daily_Task_SelfFill_App.html';
       a.click();
-      URL.revokeObjectURL(url);
-      showToast('Downloaded standalone HTML app!');
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast('App downloaded - opens directly on Self-Fill Task Work');
     });
 
     document.getElementById('saveSyncUrlBtn').addEventListener('click', async () => {
@@ -4265,6 +4282,10 @@ function doPost(e) {
       renderAll();
     });
 
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+    }
+
     // Init
     populateDropdowns();
     (async function initApp() {
@@ -4273,7 +4294,9 @@ function doPost(e) {
         if (!FORCE_DEFAULT_API && ap && ap.startsWith('https://script.google.com/')) { sheetApiUrl = ap; savePref(API_URL_KEY, ap); }
       } catch (e) {}
       if (sheetApiUrl) {
-        await Promise.race([fetchFromSheet(false), new Promise(r => setTimeout(r, 4000))]);
+        const firstVisit = !loadPref('mip_last_sync', '');
+        const p = fetchFromSheet(false);
+        if (firstVisit) await Promise.race([p, new Promise(r => setTimeout(r, 2500))]);
       } else {
         updateSyncBadge(false);
       }

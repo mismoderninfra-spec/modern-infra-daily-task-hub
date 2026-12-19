@@ -1,0 +1,17 @@
+{
+  "name": "Modern Infra Daily Task Hub",
+  "short_name": "MIP Tasks",
+  "description": "Self-Fill Task Work, Admin dashboard and live Google Sheet sync",
+  "start_url": "./?source=app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#6b1426",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [ { "name": "Self-Fill Task Work", "short_name": "Self-Fill", "url": "./?source=shortcut" } ]
+}
