@@ -23,7 +23,6 @@
     const searchInput = document.getElementById('searchInput');
     const quickDateChips = document.getElementById('quickDateChips');
     const resetFiltersBtn = document.getElementById('resetFiltersBtn');
-    const resetSampleBtn = document.getElementById('resetSampleBtn');
     const mainViewContainer = document.getElementById('mainViewContainer');
     const tabCards = document.getElementById('tabCards');
     const tabMatrix = document.getElementById('tabMatrix');
@@ -247,7 +246,6 @@
         document.getElementById('openManageEmpBtn').classList.add('hidden');
         document.getElementById('openLinksModalBtn').classList.add('hidden');
         document.getElementById('exportCsvBtn').classList.add('hidden');
-        document.getElementById('resetSampleBtn').classList.add('hidden');
         document.getElementById('workloadChartSection').classList.add('hidden');
         document.getElementById('adminSubNav').classList.add('hidden');
         document.getElementById('adminExecView').classList.add('hidden');
@@ -278,7 +276,6 @@
         document.getElementById('openManageEmpBtn').classList.remove('hidden');
         document.getElementById('openLinksModalBtn').classList.remove('hidden');
         document.getElementById('exportCsvBtn').classList.remove('hidden');
-        document.getElementById('resetSampleBtn').classList.remove('hidden');
         document.getElementById('workloadChartSection').classList.remove('hidden');
         document.getElementById('adminSubNav').classList.remove('hidden');
         updateAdminSubNav();
