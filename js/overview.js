@@ -27,7 +27,7 @@
         });
       }
       if (state.coverTaskSource === 'ALL' || state.coverTaskSource === 'EMP') {
-        tasks.forEach(t => {
+        tasks.filter(t => !state.date || t.date === state.date).forEach(t => {
           const emp = getEmployee(t.employeeId);
           const prog = t.status === 'Completed' ? 100 : (t.status === 'In Progress' ? 50 : 0);
           unifiedRows.push({
@@ -80,9 +80,10 @@
       if (isExpanded) {
         let contentHtml = '';
         if (filteredRows.length === 0) {
-          contentHtml = `<div class="py-8 text-center text-xs text-slate-500">No tasks match the active filters.</div>`;
+          contentHtml = `<div class="py-8 text-center text-xs text-slate-500">No tasks for ${escH(state.date || 'these filters')}. Pick another date or “All Dates”.</div>`;
         } else if (state.coverTaskView === 'cards') {
           const empOnly = tasks.filter(t => {
+            if (state.date && t.date !== state.date) return false;
             if (state.coverTaskEmp !== 'ALL' && t.employeeId !== state.coverTaskEmp) return false;
             if (state.coverTaskStatus !== 'ALL' && t.status !== state.coverTaskStatus) return false;
             if (state.coverTaskSearch.trim()) {
@@ -94,7 +95,7 @@
           }).sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
 
           if (empOnly.length === 0) {
-            contentHtml = `<div class="py-8 text-center text-xs text-slate-500">No employee daily tasks match the active filters.</div>`;
+            contentHtml = `<div class="py-8 text-center text-xs text-slate-500">No employee daily tasks for ${escH(state.date || 'these filters')}. Pick another date or “All Dates”.</div>`;
           } else {
             const byEmp = new Map();
             empOnly.forEach(t => {
@@ -205,6 +206,9 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-2">
                 <input id="connTaskSearch" type="text" value="${escH(state.coverTaskSearch)}" placeholder="Search dept or employee tasks..." class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs w-44 sm:w-52" />
+                <input id="connTaskDate" type="date" aria-label="Show tasks of date" value="${escH(state.date)}" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
+                <button type="button" data-conn-date="today" class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold ${state.date === todayLocal() ? 'bg-[#6b1426] text-white border-[#6b1426]' : 'border-slate-300 text-slate-700 hover:bg-slate-50'}">Today</button>
+                <button type="button" data-conn-date="all" class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold ${!state.date ? 'bg-[#6b1426] text-white border-[#6b1426]' : 'border-slate-300 text-slate-700 hover:bg-slate-50'}">All Dates</button>
                 <select id="connTaskSource" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-700">
                   <option value="ALL" ${state.coverTaskSource==='ALL'?'selected':''}>Merged: Dept + Employee (${unifiedRows.length})</option>
                   <option value="DEPT" ${state.coverTaskSource==='DEPT'?'selected':''}>Department Tasks Only</option>
@@ -288,6 +292,12 @@
         const el = document.getElementById('connTaskSearch');
         if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
       });
+      const dateEl = document.getElementById('connTaskDate');
+      if (dateEl) dateEl.addEventListener('change', e => { state.date = e.target.value; renderAll(); });
+      container.querySelectorAll('[data-conn-date]').forEach(b => b.addEventListener('click', () => {
+        state.date = b.dataset.connDate === 'today' ? todayLocal() : '';
+        renderAll();
+      }));
       const sourceEl = document.getElementById('connTaskSource');
       if (sourceEl) sourceEl.addEventListener('change', e => { state.coverTaskSource = e.target.value; renderAdminExecView(); });
       const empEl = document.getElementById('connTaskEmp');
@@ -297,7 +307,8 @@
       const clearEl = document.getElementById('connTaskClearBtn');
       if (clearEl) clearEl.addEventListener('click', () => {
         state.coverTaskSearch = ''; state.coverTaskSource = 'ALL'; state.coverTaskEmp = 'ALL'; state.coverTaskStatus = 'ALL';
-        renderAdminExecView();
+        state.date = todayLocal();
+        renderAll();
       });
       container.querySelectorAll('[data-conn-view]').forEach(b => b.addEventListener('click', () => {
         state.coverTaskView = b.dataset.connView;

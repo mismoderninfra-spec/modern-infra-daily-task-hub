@@ -274,7 +274,7 @@
       loggedInEmployeeId: loadPref(EMP_PREF_KEY, employees[0].id),
       mode: 'dashboard', // 'dashboard' | 'selfFill'
       employeeId: 'ALL',
-      date: '',
+      date: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), // lists open on today's tasks; '' = all dates
       status: 'ALL',
       category: 'ALL',
       search: '',

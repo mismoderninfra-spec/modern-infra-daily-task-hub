@@ -119,12 +119,12 @@
 
     resetFiltersBtn.addEventListener('click', () => {
       state.employeeId = state.role === 'employee' ? state.loggedInEmployeeId : 'ALL';
-      state.date = '';
+      state.date = todayLocal();
       state.status = 'ALL';
       state.category = 'ALL';
       state.search = '';
       employeeFilter.value = state.employeeId;
-      dateFilter.value = '';
+      dateFilter.value = state.date;
       statusFilter.value = 'ALL';
       categoryFilter.value = 'ALL';
       searchInput.value = '';

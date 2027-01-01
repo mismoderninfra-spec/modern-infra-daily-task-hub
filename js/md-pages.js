@@ -75,7 +75,13 @@
       }));
     }
 
+    let dayMark = '';
     function renderAll() {
+      // if the app stays open past midnight, a list showing "today" moves to the new day
+      const day = todayLocal();
+      if (dayMark && day !== dayMark && state.date === dayMark) state.date = day;
+      dayMark = day;
+      dateFilter.value = state.date;
       renderSelfFillCategoryChips();
       renderSelfFillFeed();
       updateAdminSubNav();
