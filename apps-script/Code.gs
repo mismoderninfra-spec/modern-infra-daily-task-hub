@@ -1,7 +1,8 @@
 // SPREADSHEET_ID is used only when the script is not bound to a Sheet.
 var SPREADSHEET_ID = '17uXWHeD8H_lV2rmc0-tDFtOj_m4rneXT_ZNTy89bUcY';
 var CACHE_SECONDS = 20;
-var SESSION_HOURS = 12;
+var SESSION_HOURS = 24 * 30;   // employees stay signed in on their own phone or laptop
+var ADMIN_SESSION_HOURS = 12;
 var MAX_FAILS = 5;
 var LOCK_MINUTES = 15;
 
@@ -301,9 +302,10 @@ function employeeExists_(ss, id) {
   return !!sh && sh.getDataRange().getValues().slice(1).some(function(r) { return String(r[0]) === id; });
 }
 
+function sessionHours_(id) { return id === 'ADMIN' ? ADMIN_SESSION_HOURS : SESSION_HOURS; }
 // A token stops working when it expires, when the PIN changes, or when the employee is removed.
 function makeToken_(id, stored) {
-  var body = Utilities.base64EncodeWebSafe(JSON.stringify({ id: id, exp: Date.now() + SESSION_HOURS * 3600000, cv: hmac_(stored, 'TOKEN_KEY').slice(0, 12) }));
+  var body = Utilities.base64EncodeWebSafe(JSON.stringify({ id: id, exp: Date.now() + sessionHours_(id) * 3600000, cv: hmac_(stored, 'TOKEN_KEY').slice(0, 12) }));
   return body + '.' + hmac_(body, 'TOKEN_KEY');
 }
 function session_(ss, token) {
@@ -334,7 +336,7 @@ function login_(ss, id, secret) {
     return { ok: false, error: 'bad_login' };
   }
   props.deleteProperty(key);
-  return { ok: true, token: makeToken_(id, stored), id: id, exp: Date.now() + SESSION_HOURS * 3600000 };
+  return { ok: true, token: makeToken_(id, stored), id: id, exp: Date.now() + sessionHours_(id) * 3600000 };
 }
 
 function dataFor_(who) {
