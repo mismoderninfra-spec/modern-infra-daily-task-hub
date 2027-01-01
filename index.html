@@ -3095,6 +3095,21 @@
         if (adminPassword && adminPassword.length < 10) { showToast('Admin password: 10+ characters'); return; }
         if (await pushToSheet({ action: 'setSecrets', adminPassword, pins })) {
           showToast('Saved. Login again if you changed the admin password.');
+          if (Object.keys(pins).length) {
+            // The only time the new PINs can be kept: the server stores hashes.
+            const cell = v => `"${String(v).replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
+            const rows = employees.filter(e => pins[e.id]).map(e => [cell(e.id), cell(e.name), `="${pins[e.id]}"`, cell(`${base}?emp=${e.id}${apiSuffix}`)].join(','));
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob(['\ufeffID,Name,PIN,Link\r\n' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+            a.download = 'MIP-employee-PINs.csv';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(a.href);
+            employees.forEach(e => { delete e.pin; });
+            renderLinksModal();
+            showToast('Saved. PIN list downloaded. Share each PIN privately, then delete the file.');
+          }
         }
       });
       document.getElementById('adminLinkPage').addEventListener('change', e => { adminLinkPage = e.target.value; renderLinksModal(); });
