@@ -1,5 +1,7 @@
-var CACHE = 'mip-app-v9';
-var SHELL = ['./', 'icon-192.png', 'manifest.webmanifest'];
+var CACHE = 'mip-app-v10';
+var V = '?v=10';
+var SHELL = ['./', 'icon-192.png', 'manifest.webmanifest', 'css/styles.css' + V, 'css/tailwind.css' + V]
+  .concat(['data', 'core', 'dashboard', 'overview', 'md-pages', 'events', 'auth', 'sync', 'admin', 'voice', 'init'].map(function (n) { return 'js/' + n + '.js' + V; }));
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
 });
@@ -10,7 +12,8 @@ self.addEventListener('activate', function (e) {
 });
 // Pages: always try the network first so a new version shows up at once;
 // if the network is slow (3 s) or offline, open the saved copy.
-// Icons / manifest: saved copy first, refreshed in the background.
+// CSS / JS / icons: saved copy first, refreshed in the background. Their URLs carry ?v=N:
+// on every release change N in index.html and here, and the cache name.
 // Google Apps Script and CDN requests are never touched.
 self.addEventListener('fetch', function (e) {
   var req = e.request;
@@ -34,7 +37,7 @@ self.addEventListener('fetch', function (e) {
     return;
   }
   e.respondWith(caches.open(CACHE).then(function (c) {
-    return c.match(req, { ignoreSearch: true }).then(function (hit) {
+    return c.match(req).then(function (hit) {
       var net = fetch(req).then(function (r) { if (r && r.ok) c.put(req, r.clone()); return r; }).catch(function () { return hit; });
       return hit || net;
     });
