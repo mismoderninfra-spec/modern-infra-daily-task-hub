@@ -1,7 +1,8 @@
 // Auto-deploy test 2027-01-01: comment only, no behaviour change.
 // SPREADSHEET_ID is used only when the script is not bound to a Sheet.
 var SPREADSHEET_ID = '17uXWHeD8H_lV2rmc0-tDFtOj_m4rneXT_ZNTy89bUcY';
-var CACHE_SECONDS = 20;
+var CACHE_SECONDS = 300;
+var CACHE_PART = 90000;        // CacheService takes at most 100KB per key
 var SESSION_HOURS = 24 * 30;   // employees stay signed in on their own phone or laptop
 var ADMIN_SESSION_HOURS = 12;
 var MAX_FAILS = 5;
@@ -13,7 +14,6 @@ function jsonOut(obj) {
 function touch_() {
   try {
     PropertiesService.getScriptProperties().setProperty('VERSION', String(Date.now()));
-    CacheService.getScriptCache().remove('ALL');
   } catch (err) {}
 }
 function getVersion_() {
@@ -340,14 +340,36 @@ function login_(ss, id, secret) {
   return { ok: true, token: makeToken_(id, stored), id: id, exp: Date.now() + sessionHours_(id) * 3600000 };
 }
 
-function dataFor_(who) {
+// The full data is larger than one cache entry, so it is saved in parts.
+// The key carries the version: every save makes a new version, so old parts are simply never read again.
+function cachedAll_() {
+  var v = getVersion_();   // read before building, so a save made meanwhile is not hidden
   var cache = CacheService.getScriptCache();
-  var hit = cache.get('ALL');
-  var all = hit ? JSON.parse(hit) : buildAll_();
-  if (!hit) {
-    var out = JSON.stringify(all);
-    try { if (out.length < 80000) cache.put('ALL', out, CACHE_SECONDS); } catch (x) {}
-  }
+  var key = 'DATA_' + v;
+  try {
+    var n = Number(cache.get(key));
+    if (n) {
+      var names = [];
+      for (var i = 0; i < n; i++) names.push(key + '_' + i);
+      var parts = cache.getAll(names);
+      if (names.every(function(k) { return parts[k]; })) return JSON.parse(names.map(function(k) { return parts[k]; }).join(''));
+    }
+  } catch (x) {}
+  var all = buildAll_();
+  all.v = v;
+  try {
+    // plain ASCII: one byte per character, and no letter is cut in half between two parts
+    var out = JSON.stringify(all).replace(/[\u0080-\uffff]/g, function(c) { return '\\u' + ('000' + c.charCodeAt(0).toString(16)).slice(-4); });
+    var save = {}, count = Math.ceil(out.length / CACHE_PART);
+    for (var j = 0; j < count; j++) save[key + '_' + j] = out.substr(j * CACHE_PART, CACHE_PART);
+    cache.putAll(save, CACHE_SECONDS);
+    cache.put(key, String(count), CACHE_SECONDS);
+  } catch (x) {}
+  return all;
+}
+
+function dataFor_(who) {
+  var all = cachedAll_();
   if (!who.admin) {
     all.tasks = all.tasks.filter(function(t) { return t.employeeId === who.id; });
     all.employees = all.employees.filter(function(e) { return e.id === who.id; });
