@@ -1,0 +1,42 @@
+# Vercel deploys the site by itself. This updates Apps Script, on the same /exec URL.
+name: Deploy Apps Script
+on:
+  push:
+    branches: [main]
+    paths: ['apps-script/**']
+  workflow_dispatch:
+    inputs:
+      check_only:
+        description: Only check login and drift, change nothing
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: deploy-apps-script
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Tests
+        run: node --test test/*.js
+      - name: Install clasp
+        run: npm install -g --ignore-scripts @google/clasp@3.4.1
+      - name: Check and deploy
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+          CHECK_ONLY: ${{ inputs.check_only }}
+        run: |
+          if [ -z "$CLASPRC_JSON" ]; then echo "::warning::CLASPRC_JSON secret is not set, Apps Script was not deployed"; exit 0; fi
+          umask 077
+          trap 'rm -f "$HOME/.clasprc.json"' EXIT
+          printf '%s' "$CLASPRC_JSON" > "$HOME/.clasprc.json"
+          node tools/deploy-appsscript.js
