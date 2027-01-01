@@ -1,3 +1,4 @@
+// Auto-deploy test 2027-01-01: comment only, no behaviour change.
 // SPREADSHEET_ID is used only when the script is not bound to a Sheet.
 var SPREADSHEET_ID = '17uXWHeD8H_lV2rmc0-tDFtOj_m4rneXT_ZNTy89bUcY';
 var CACHE_SECONDS = 20;
