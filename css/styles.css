@@ -1,0 +1,52 @@
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tab-active {
+      background-color: #6b1426;
+      color: #ffffff;
+    }
+    .tab-inactive {
+      background-color: #ffffff;
+      color: #475569;
+    }
+    .tab-inactive:hover {
+      background-color: #f1f5f9;
+    }
+    .mode-active {
+      background-color: #6b1426;
+      color: #ffffff;
+    }
+    .mode-inactive {
+      background-color: #f1f5f9;
+      color: #475569;
+    }
+  .unified-tbl th:nth-child(1), .unified-tbl th:nth-child(2), .unified-tbl th:nth-child(6),
+    .unified-tbl td:nth-child(1):not([colspan]), .unified-tbl td:nth-child(2):not([colspan]), .unified-tbl td:nth-child(6):not([colspan]) { display: none; }
+    @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .55 } }
+    [data-sf-delete], [data-delete], [data-conn-del], [data-exec-del], [data-pmd2-del] { display: none !important; }
+    html, body { min-height: 100%; }
+    body { min-height: 100dvh; overflow-x: hidden; -webkit-text-size-adjust: 100%; padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+    .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+    @media (max-width: 640px) { input, select, textarea { font-size: 16px !important; } }
+
+    /* Brand palette taken from the MIP logo: maroon #6b1426 + grey #6b6b6b (applied on every page) */
+    :root { --brand: #6b1426; --brand-dark: #530f1d; --brand-grey: #6b6b6b; --brand-tint: #fbeff1; }
+    .bg-slate-900, .bg-slate-800 { background-color: var(--brand) !important; }
+    .hover\:bg-slate-700:hover { background-color: var(--brand-dark) !important; }
+    .bg-blue-600, .bg-indigo-600, .bg-violet-600 { background-color: var(--brand) !important; }
+    .bg-emerald-600, .bg-cyan-600, .bg-amber-600 { background-color: var(--brand-grey) !important; }
+    .hover\:bg-blue-700:hover { background-color: var(--brand-dark) !important; }
+    .text-blue-600, .text-blue-700, .text-blue-800, .hover\:text-blue-800:hover, .text-purple-700, .text-purple-800 { color: var(--brand) !important; }
+    .bg-blue-50, .hover\:bg-blue-50:hover, .bg-purple-50, .hover\:bg-purple-100:hover { background-color: var(--brand-tint) !important; }
+    .border-blue-200, .border-purple-200 { border-color: #e6cdd2 !important; }
+    .focus\:ring-blue-500:focus { --tw-ring-color: var(--brand) !important; border-color: var(--brand) !important; }
+    .bg-slate-900\/80 { background-color: rgba(83,15,29,.82) !important; }
+    .text-blue-900, .text-purple-900, .text-indigo-700 { color: var(--brand) !important; }
+    .border-blue-600 { border-color: var(--brand) !important; }
+    .bg-purple-600 { background-color: var(--brand) !important; }
+    .hover\:bg-purple-700:hover { background-color: var(--brand-dark) !important; }
+    .bg-purple-100, .bg-indigo-50, .hover\:bg-indigo-100:hover { background-color: var(--brand-tint) !important; }
+    .bg-blue-50\/70, .bg-purple-50\/70 { background-color: rgba(251,239,241,.7) !important; }
+    .border-purple-300, .border-indigo-200 { border-color: #e6cdd2 !important; }
