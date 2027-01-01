@@ -642,7 +642,8 @@
       <form id="authForm" class="space-y-3">
         <div>
           <label id="authPasswordLabel" for="authPasswordInput" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Password</label>
-          <input id="authPasswordInput" type="password" autocomplete="off" required placeholder="" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input id="authUserInput" name="username" type="text" autocomplete="username" readonly tabindex="-1" aria-hidden="true" class="sr-only" />
+          <input id="authPasswordInput" name="password" type="password" autocomplete="current-password" required placeholder="" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-500" />
           <p id="authErrorMsg" class="hidden text-xs text-rose-600 font-medium mt-1">Incorrect code. Please try again.</p>
         </div>
         <div class="flex items-center justify-end gap-2 pt-1">
@@ -860,7 +861,12 @@
         const raw = localStorage.getItem(EMPLOYEES_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            // Older versions of the site cached login codes here: remove them.
+            const clean = parsed.map(({ pin, ...e }) => e);
+            localStorage.setItem(EMPLOYEES_KEY, JSON.stringify(clean));
+            return clean;
+          }
         }
       } catch (e) {}
       return JSON.parse(JSON.stringify(defaultEmployees));
@@ -2682,7 +2688,7 @@
     // Role & user listeners
     roleEmployeeBtn.addEventListener('click', () => setRole('employee'));
     roleAdminBtn.addEventListener('click', () => {
-      if (state.role === 'admin') return;
+      if (state.role === 'admin' && hasSession('ADMIN')) return;
       promptAuth('admin', null, true, () => setRole('admin'));
     });
     loggedInEmployee.addEventListener('change', e => {
@@ -3095,6 +3101,21 @@
         if (adminPassword && adminPassword.length < 10) { showToast('Admin password: 10+ characters'); return; }
         if (await pushToSheet({ action: 'setSecrets', adminPassword, pins })) {
           showToast('Saved. Login again if you changed the admin password.');
+          if (Object.keys(pins).length) {
+            // The only time the new PINs can be kept: the server stores hashes.
+            const cell = v => `"${String(v).replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
+            const rows = employees.filter(e => pins[e.id]).map(e => [cell(e.id), cell(e.name), `="${pins[e.id]}"`, cell(`${base}?emp=${e.id}${apiSuffix}`)].join(','));
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob(['\ufeffID,Name,PIN,Link\r\n' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+            a.download = 'MIP-employee-PINs.csv';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(a.href);
+            employees.forEach(e => { delete e.pin; });
+            renderLinksModal();
+            showToast('Saved. PIN list downloaded. Share each PIN privately, then delete the file.');
+          }
         }
       });
       document.getElementById('adminLinkPage').addEventListener('change', e => { adminLinkPage = e.target.value; renderLinksModal(); });
@@ -3197,6 +3218,7 @@
       pendingAuth = { type, empId, onSuccess };
       authErrorMsg.classList.add('hidden');
       authPasswordInput.value = '';
+      document.getElementById('authUserInput').value = type === 'admin' ? 'ADMIN' : empId;
       const authPasswordLabel = document.getElementById('authPasswordLabel');
       if (type === 'admin') {
         authTitle.textContent = 'Admin Login Required';
@@ -3243,6 +3265,10 @@
       if (authSession && authSession.id !== res.id) {
         try { [STORAGE_KEY, MD_EXEC_KEY, EMPLOYEES_KEY].forEach(k => localStorage.removeItem(k)); } catch (x) {}
         tasks = [];
+      }
+      // Offer to keep the code in the phone's or laptop's password manager.
+      if (window.PasswordCredential) {
+        try { navigator.credentials.store(new PasswordCredential({ id: res.id, password: authPasswordInput.value.trim() })).catch(() => {}); } catch (x) {}
       }
       authSession = { token: res.token, id: res.id, exp: res.exp };
       try { localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(authSession)); } catch (x) {}
@@ -4058,6 +4084,8 @@
         updateSyncBadge(false);
       }
       if (authSession && authSession.id !== 'ADMIN') state.loggedInEmployeeId = authSession.id;
+      // A remembered admin view without an admin login starts as the employee view.
+      if (state.role === 'admin' && !hasSession('ADMIN')) state.role = 'employee';
       applyUrlParams();
       applyRoleUI();
       modeSelfFillBtn.style.order = '-1';   // Employee Self-Fill is the first button
