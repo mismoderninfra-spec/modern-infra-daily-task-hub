@@ -50,3 +50,19 @@
     .bg-purple-100, .bg-indigo-50, .hover\:bg-indigo-100:hover { background-color: var(--brand-tint) !important; }
     .bg-blue-50\/70, .bg-purple-50\/70 { background-color: rgba(251,239,241,.7) !important; }
     .border-purple-300, .border-indigo-200 { border-color: #e6cdd2 !important; }
+
+    /* Phone: compact header — brand + Help, then view switch, then role row. */
+    @media (max-width: 640px) {
+      header .hdr-wrap { padding-top: 6px; padding-bottom: 6px; }
+      header .hdr-row { gap: 6px; }
+      header .hdr-tools { display: contents; }
+      .hdr-brand { flex: 1; }
+      #helpDropdownWrap { order: 1; }
+      .hdr-mode { order: 2; width: 100%; }
+      .hdr-mode > button { flex: 1; }
+      #roleSwitcherBar { order: 3; width: 100%; flex-wrap: nowrap; gap: 6px; padding: 2px; }
+      #roleSwitcherBar > div:first-child { flex-shrink: 0; }
+      #loggedInUserWrap, #adminListWrap { flex: 1; min-width: 0; }
+      #loggedInEmployee, #adminListSelect { width: 100%; max-width: none; min-width: 0; }
+      #adminBadge, .hdr-long { display: none; }
+    }
