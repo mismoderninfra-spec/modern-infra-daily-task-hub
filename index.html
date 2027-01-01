@@ -2682,7 +2682,7 @@
     // Role & user listeners
     roleEmployeeBtn.addEventListener('click', () => setRole('employee'));
     roleAdminBtn.addEventListener('click', () => {
-      if (state.role === 'admin') return;
+      if (state.role === 'admin' && hasSession('ADMIN')) return;
       promptAuth('admin', null, true, () => setRole('admin'));
     });
     loggedInEmployee.addEventListener('change', e => {
@@ -4058,6 +4058,8 @@
         updateSyncBadge(false);
       }
       if (authSession && authSession.id !== 'ADMIN') state.loggedInEmployeeId = authSession.id;
+      // A remembered admin view without an admin login starts as the employee view.
+      if (state.role === 'admin' && !hasSession('ADMIN')) state.role = 'employee';
       applyUrlParams();
       applyRoleUI();
       modeSelfFillBtn.style.order = '-1';   // Employee Self-Fill is the first button
