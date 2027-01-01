@@ -1,0 +1,21 @@
+name: CI
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Tests
+        run: node --test test/*.js
+      - name: Lint
+        run: npx --yes eslint@9.39.5 --config tools/eslint.config.mjs js sw.js apps-script/Code.gs tools test
+      - name: Cache version raised when the site changes
+        run: node tools/check-release.js "origin/${{ github.base_ref }}"

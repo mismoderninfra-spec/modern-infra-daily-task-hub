@@ -3,3 +3,7 @@ index (*).html
 apps-script/
 test/
 PHASE1.md
+.github/
+.clasp.json
+.claspignore
+ROLLBACK.md
