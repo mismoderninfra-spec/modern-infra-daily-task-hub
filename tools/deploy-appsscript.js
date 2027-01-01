@@ -4,7 +4,7 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { accountOk, problems } = require('./guard');
+const { accountOk, loginFileOk, problems } = require('./guard');
 
 const ROOT = path.join(__dirname, '..');
 const DEPLOYMENT_ID = 'AKfycbwdH8TThtYgEJBOa5TkJ1v26ikOHic-6BIu4VQJKD_bkxcnUfBCy_GsIajuWr5N4aEsqA';
@@ -16,8 +16,21 @@ function fail(message) {
   process.exit(1);
 }
 
+// Reads the login without ever printing what clasp or the parser says: the build log is public.
+function signedInUser() {
+  const file = path.join(os.homedir(), '.clasprc.json');
+  if (!fs.existsSync(file) || !loginFileOk(fs.readFileSync(file, 'utf8'))) {
+    fail('CLASPRC_JSON is not a complete JSON file. Paste the whole .clasprc.json, from { to }.');
+  }
+  try {
+    return JSON.parse(execFileSync('clasp', ['show-authorized-user', '--json'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
+  } catch {
+    return fail('clasp could not use the login in CLASPRC_JSON. Run clasp login again and update the secret.');
+  }
+}
+
 async function main() {
-  const user = JSON.parse(clasp(['show-authorized-user', '--json']));
+  const user = signedInUser();
   if (!accountOk(user.email)) fail('CLASPRC_JSON belongs to a different Google account than the one the web app runs as.');
 
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gas-'));

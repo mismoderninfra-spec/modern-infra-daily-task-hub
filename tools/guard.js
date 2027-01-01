@@ -19,6 +19,16 @@ function accountOk(email, hash = DEPLOYER_SHA256) {
   return !!email && crypto.createHash('sha256').update(email.trim().toLowerCase()).digest('hex') === hash;
 }
 
+// True only for a whole .clasprc.json. Never throws, so the secret cannot end up in an error message.
+function loginFileOk(content) {
+  try {
+    const v = JSON.parse(content);
+    return !!v && typeof v === 'object' && !Array.isArray(v);
+  } catch {
+    return false;
+  }
+}
+
 // remote: { name: content } pulled from Apps Script; history: { name: [every version committed to git] }
 function problems(remote, history) {
   const out = [];
@@ -34,4 +44,4 @@ function problems(remote, history) {
   return out;
 }
 
-module.exports = { accountOk, problems };
+module.exports = { accountOk, loginFileOk, problems };
