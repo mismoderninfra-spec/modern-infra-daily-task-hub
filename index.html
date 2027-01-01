@@ -447,48 +447,38 @@
 
   <!-- Add Task Modal -->
   <div id="addTaskModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
-    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-slate-900">Log New Daily Task</h3>
-        <button id="closeAddModalBtn" type="button" class="text-slate-400 hover:text-slate-700 text-xl font-bold leading-none">&times;</button>
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg p-6 space-y-4 max-h-[92dvh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Self-Fill Task Work</h3>
+          <p class="text-xs text-slate-500">Log your daily work. Saved automatically to your dashboard.</p>
+        </div>
+        <button id="closeAddModalBtn" type="button" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none" aria-label="Close">&times;</button>
       </div>
-      <form id="addTaskForm" class="space-y-3.5">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="newTaskEmployee" class="block text-xs font-semibold text-slate-600 mb-1">Employee</label>
+      <form id="addTaskForm" class="space-y-4">
+        <div>
+            <label for="newTaskEmployee" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Employee</label>
             <select id="newTaskEmployee" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm min-h-[42px] disabled:bg-slate-100"></select>
           </div>
-          <div>
-            <label for="newTaskDate" class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
-            <input id="newTaskDate" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm min-h-[42px]" />
-          </div>
+        <div>
+          <label for="newTaskDesc" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Task Work Description</label>
+          <div class="relative"><textarea id="newTaskDesc" rows="4" required placeholder="e.g. Completed BGV check &amp; sent approval mail  (या mic दबाकर बोलें)" class="w-full rounded-xl border border-slate-300 px-3 py-2 pr-24 text-base sm:text-sm min-h-[112px] resize-y"></textarea><div class="absolute right-2 bottom-2 flex items-center gap-1.5"><button type="button" data-voice-lang class="h-8 min-w-[2rem] px-1.5 rounded-full border border-slate-200 bg-white text-[11px] font-bold text-slate-600" title="Voice language">हि</button><button type="button" data-voice-for="newTaskDesc" class="h-8 w-8 rounded-full border border-slate-200 bg-white text-[#6b1426] flex items-center justify-center" title="Voice input (हिंदी + English)" aria-label="Voice input for Task Description"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button></div></div>
+          <p id="newTaskMicHint" class="hidden text-xs font-medium text-red-600 mt-1">● सुन रहा हूं… बोलिए (रोकने के लिए mic दबाएं)</p>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label for="newTaskDepartment" class="block text-xs font-semibold text-slate-600 mb-1">Department</label>
-            <select id="newTaskDepartment" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm min-h-[42px]"></select>
-          </div>
-          <div>
-            <label for="newTaskCategory" class="block text-xs font-semibold text-slate-600 mb-1">Task Category</label>
-            <select id="newTaskCategory" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm min-h-[42px]"></select>
-          </div>
-          <div>
-            <label for="newTaskStatus" class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+        <div>
+          <label for="newTaskLearning" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">New Learning today</label>
+          <div class="relative"><textarea id="newTaskLearning" rows="2" maxlength="2000" placeholder="आज आपने क्या नया सीखा? (optional)" class="w-full rounded-xl border border-slate-300 px-3 py-2 pr-24 text-base sm:text-sm min-h-[64px] resize-y"></textarea><div class="absolute right-2 bottom-2 flex items-center gap-1.5"><button type="button" data-voice-lang class="h-8 min-w-[2rem] px-1.5 rounded-full border border-slate-200 bg-white text-[11px] font-bold text-slate-600" title="Voice language">हि</button><button type="button" data-voice-for="newTaskLearning" class="h-8 w-8 rounded-full border border-slate-200 bg-white text-[#6b1426] flex items-center justify-center" title="Voice input (हिंदी + English)" aria-label="Voice input for New Learning"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button></div></div>
+        </div>
+        <div>
+            <label for="newTaskStatus" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Status</label>
             <select id="newTaskStatus" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm min-h-[42px]">
               <option value="Pending">Pending</option>
               <option value="In Progress">In Progress</option>
-              <option value="Completed">Completed</option>
+              <option value="Completed" selected>Completed</option>
             </select>
           </div>
-        </div>
-        <div>
-          <label for="newTaskDesc" class="block text-xs font-semibold text-slate-600 mb-1">Task Description</label>
-          <input id="newTaskDesc" type="text" required placeholder="e.g. ESIC monthly challan verification" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm min-h-[42px]" />
-        </div>
-        <div class="flex items-center justify-end gap-2 pt-2">
-          <button id="cancelAddModalBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-[#6b1426] text-white text-sm font-semibold hover:bg-[#530f1d]">Save Task</button>
-        </div>
+        <button type="submit" class="w-full rounded-xl bg-[#6b1426] text-white text-sm font-semibold py-3 min-h-[48px] hover:bg-[#530f1d]">Save Task &amp; Update Dashboard</button>
+        <button id="cancelAddModalBtn" type="button" class="hidden">Cancel</button>
       </form>
     </div>
   </div>
@@ -1488,8 +1478,6 @@
       populateDeptSelect(document.getElementById('sfDepartment'), state.sfSelectedDept);
       populateCategorySelectForDept(document.getElementById('sfCategorySelect'), state.sfSelectedDept, state.sfSelectedCategory);
 
-      populateDeptSelect(document.getElementById('newTaskDepartment'), DEPT_TASK_CATEGORIES[0].dept);
-      populateCategorySelectForDept(document.getElementById('newTaskCategory'), DEPT_TASK_CATEGORIES[0].dept);
 
       populateDeptSelect(document.getElementById('editTaskDepartment'), DEPT_TASK_CATEGORIES[0].dept);
       populateCategorySelectForDept(document.getElementById('editTaskCategory'), DEPT_TASK_CATEGORIES[0].dept);
@@ -2760,9 +2748,6 @@
       state.sfSelectedCategory = e.target.value;
       renderSelfFillCategoryChips();
     });
-    document.getElementById('newTaskDepartment').addEventListener('change', e => {
-      populateCategorySelectForDept(document.getElementById('newTaskCategory'), e.target.value);
-    });
     document.getElementById('editTaskDepartment').addEventListener('change', e => {
       populateCategorySelectForDept(document.getElementById('editTaskCategory'), e.target.value);
     });
@@ -2840,7 +2825,6 @@
       } else {
         newEmpSelect.disabled = false;
       }
-      document.getElementById('newTaskDate').value = state.date || '2026-12-10';
       addTaskModal.classList.remove('hidden');
       addTaskModal.classList.add('flex');
     }
@@ -2860,10 +2844,11 @@
       const newTask = {
         id: Date.now(),
         employeeId: document.getElementById('newTaskEmployee').value,
-        date: document.getElementById('newTaskDate').value,
-        category: document.getElementById('newTaskCategory').value,
+        date: todayLocal(),
+        category: 'General',
         status: document.getElementById('newTaskStatus').value,
         description: document.getElementById('newTaskDesc').value.trim(),
+        learning: document.getElementById('newTaskLearning').value.trim(),
         hours: 1.0
       };
       if (!newTask.description) return;
@@ -3925,16 +3910,18 @@
         return;
       }
       const LANGS = [['hi-IN', 'हि'], ['en-IN', 'EN']];
-      let li = 0, rec = null, activeBtn = null, base = '', finalText = '';
+      let li = 0, rec = null, activeBtn = null;
       const join = (a, b) => (a + ' ' + b).replace(/\s+/g, ' ').trim();
       function ui(btn, on) {
         if (!btn) return;
         btn.style.background = on ? '#dc2626' : '#fff';
         btn.style.color = on ? '#fff' : '#6b1426';
         btn.style.animation = on ? 'pulse 1.2s infinite' : '';
-        if (btn.dataset.voiceFor === 'sfDesc') document.getElementById('sfMicHint').classList.toggle('hidden', !on);
+        const hint = { sfDesc: 'sfMicHint', newTaskDesc: 'newTaskMicHint' }[btn.dataset.voiceFor];
+        if (hint) document.getElementById(hint).classList.toggle('hidden', !on);
       }
       function stop() { try { rec && rec.stop(); } catch (e) {} }
+      function abort() { try { rec && rec.abort(); } catch (e) {} }
       function start(btn) {
         const input = document.getElementById(btn.dataset.voiceFor);
         if (!input) return;
@@ -3943,9 +3930,11 @@
         rec.lang = LANGS[li][0];
         rec.interimResults = true;
         rec.continuous = true;
-        base = input.value.trim();
-        finalText = '';
+        let base = input.value.trim();
+        let finalText = '';
+        const mine = rec;
         rec.onresult = (e) => {
+          if (rec && rec !== mine) return; // a newer mic has taken over
           let interim = '';
           for (let i = e.resultIndex; i < e.results.length; i++) {
             const r = e.results[i];
@@ -3970,10 +3959,12 @@
           showToast('Voice: ' + (li === 0 ? 'हिंदी + English' : 'English'));
           if (activeBtn) { const b = activeBtn; stop(); setTimeout(() => start(b), 300); }
         } else if (mic) {
-          if (activeBtn === mic) stop(); else { stop(); start(mic); }
+          if (activeBtn === mic) stop(); else { abort(); start(mic); }
         }
       });
-      sfForm.addEventListener('submit', stop);
+      sfForm.addEventListener('submit', abort);
+      ['addTaskForm', 'editTaskForm'].forEach(id => document.getElementById(id).addEventListener('submit', abort));
+      ['closeAddModalBtn', 'cancelAddModalBtn', 'closeEditModalBtn', 'cancelEditModalBtn'].forEach(id => document.getElementById(id).addEventListener('click', abort));
     })();
 
     document.getElementById('adminPageSelect').addEventListener('change', e => {
