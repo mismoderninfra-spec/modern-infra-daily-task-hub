@@ -1,5 +1,5 @@
-var CACHE = 'mip-app-v10';
-var V = '?v=10';
+var CACHE = 'mip-app-v11';
+var V = '?v=11';
 var SHELL = ['./', 'icon-192.png', 'manifest.webmanifest', 'css/styles.css' + V, 'css/tailwind.css' + V]
   .concat(['data', 'core', 'dashboard', 'overview', 'md-pages', 'events', 'auth', 'sync', 'admin', 'voice', 'init'].map(function (n) { return 'js/' + n + '.js' + V; }));
 self.addEventListener('install', function (e) {
