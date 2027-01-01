@@ -32,7 +32,9 @@ function world() {
     console: { error() {} }, Date: D,
     SpreadsheetApp: { getActiveSpreadsheet: () => ss },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] ?? null, setProperty: (k, v) => { props[k] = v; }, deleteProperty: k => { delete props[k]; } }) },
-    CacheService: { getScriptCache: () => ({ get: k => cache[k] ?? null, put: (k, v) => { cache[k] = v; }, remove: k => { delete cache[k]; } }) },
+    CacheService: { getScriptCache: () => ({ get: k => cache[k] ?? null, put: (k, v) => { assert.ok(Buffer.byteLength(v) <= 100000, 'cache value too big'); cache[k] = v; },
+      putAll: o => Object.entries(o).forEach(([k, v]) => { assert.ok(Buffer.byteLength(v) <= 100000, 'cache value too big'); cache[k] = v; }),
+      getAll: ks => Object.fromEntries(ks.filter(k => k in cache).map(k => [k, cache[k]])), remove: k => { delete cache[k]; } }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     ContentService: { MimeType: { JSON: 'j' }, createTextOutput: t => ({ setMimeType: () => JSON.parse(t) }) },
     Utilities: {
@@ -140,4 +142,18 @@ test('employees stay signed in 30 days, admin 12 hours', () => {
   const hours = t => Math.round((exp(t) - Date.now()) / 3600000);
   assert.strictEqual(hours(w.emp), 24 * 30);
   assert.strictEqual(hours(w.admin), 12);
+});
+test('data bigger than one cache entry is cached in parts, and a save shows at once', () => {
+  const w = world();
+  for (let i = 100; i < 700; i++) w.sheets.Daily_Tasks.rows.push([i, '2027-01-01', i % 2 ? 'EMP001' : 'EMP002', 'A', 'काम 😀 '.repeat(25), 'Pending', 1]);
+  const get = (token) => w.post({ action: 'data', token });
+  const first = get(w.admin);
+  w.sheets.Daily_Tasks.rows[1][4] = 'changed by hand, no trigger';
+  const cached = get(w.admin);
+  assert.deepStrictEqual(cached.tasks, first.tasks);   // really served from the cache, Hindi and emoji intact
+  assert.ok(get(w.emp).tasks.every(t => t.employeeId === 'EMP001'));
+  assert.ok(w.post({ action: 'add', token: w.admin, task: task({ id: 9999 }) }).ok);
+  const after = get(w.admin);
+  assert.strictEqual(after.tasks.length, first.tasks.length + 1);
+  assert.strictEqual(after.tasks[0].description === first.tasks[0].description, false);
 });
