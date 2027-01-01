@@ -1,7 +1,7 @@
 // Auto-deploy test 2027-01-01: comment only, no behaviour change.
 // SPREADSHEET_ID is used only when the script is not bound to a Sheet.
 var SPREADSHEET_ID = '17uXWHeD8H_lV2rmc0-tDFtOj_m4rneXT_ZNTy89bUcY';
-var CACHE_SECONDS = 300;
+var CACHE_SECONDS = 20;
 var CACHE_PART = 90000;        // CacheService takes at most 100KB per key
 var SESSION_HOURS = 24 * 30;   // employees stay signed in on their own phone or laptop
 var ADMIN_SESSION_HOURS = 12;
