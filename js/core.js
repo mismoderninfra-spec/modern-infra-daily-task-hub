@@ -85,6 +85,31 @@
       ]);
     }
 
+    // Long lists are shown page by page. A list goes back to page 1 when its contents change (filter, search).
+    const PAGES = {};
+    function paginate(key, rows, size) {
+      const sig = rows.length + ':' + (rows.length ? rows[0].id + ':' + rows[rows.length - 1].id : '');
+      if (!PAGES[key] || PAGES[key].sig !== sig) PAGES[key] = { sig, page: 1 };
+      const total = Math.max(1, Math.ceil(rows.length / size));
+      const page = Math.min(PAGES[key].page, total);
+      const from = (page - 1) * size;
+      const slice = rows.slice(from, from + size);
+      return { slice, from, nav: total > 1 ? pagerHTML(key, page, total, from, slice.length, rows.length) : '' };
+    }
+    function pagerHTML(key, page, total, from, shown, count) {
+      const btn = (to, label, on) => `<button type="button" data-pg-key="${escH(key)}" data-pg="${to}" ${to < 1 || to > total ? 'disabled' : ''} ${on ? 'aria-current="page"' : ''} class="min-w-[2.25rem] h-9 px-2 rounded-lg border text-xs font-semibold disabled:opacity-40 ${on ? 'bg-[#6b1426] text-white border-[#6b1426]' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">${label}</button>`;
+      const nums = [...new Set([1, page - 1, page, page + 1, total])].filter(n => n >= 1 && n <= total).sort((a, b) => a - b);
+      let prev = 0;
+      const list = nums.map(n => { const gap = n - prev > 1 ? '<span class="px-1 text-slate-400">…</span>' : ''; prev = n; return gap + btn(n, n, n === page); }).join('');
+      return `<nav class="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5" aria-label="Pages"><span class="text-xs text-slate-500">${from + 1}–${from + shown} of ${count}</span><div class="flex flex-wrap items-center gap-1">${btn(page - 1, '‹ Prev')}${list}${btn(page + 1, 'Next ›')}</div></nav>`;
+    }
+    document.addEventListener('click', e => {
+      const b = e.target.closest && e.target.closest('[data-pg-key]');
+      if (!b || !PAGES[b.dataset.pgKey]) return;
+      PAGES[b.dataset.pgKey].page = Number(b.dataset.pg);
+      renderAll();
+    });
+
     function pageTableHTML(rows) {
       const th = (t) => `<th class="px-3 py-2.5 text-left font-semibold uppercase">${t}</th>`;
       const body = rows.length ? rows.map(r => `<tr class="hover:bg-slate-50">

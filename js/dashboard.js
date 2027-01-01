@@ -179,7 +179,8 @@
       grid.className = visibleEmployees.length === 1 ? 'grid grid-cols-1 gap-4' : 'grid grid-cols-1 lg:grid-cols-2 gap-4';
 
       visibleEmployees.forEach(emp => {
-        const empTasks = filtered.filter(t => t.employeeId === emp.id).sort((a, b) => a.date.localeCompare(b.date));
+        const empTasks = filtered.filter(t => t.employeeId === emp.id).sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+        const pg = paginate('card:' + emp.id, empTasks, 5);
         const doneCount = empTasks.filter(t => t.status === 'Completed').length;
         const pct = Math.round((doneCount / empTasks.length) * 100);
 
@@ -203,7 +204,7 @@
             </div>
           </div>
           <ul class="divide-y divide-slate-100 flex-1">
-            ${empTasks.map(t => `
+            ${pg.slice.map(t => `
               <li class="px-3.5 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/70 transition">
                 <div class="space-y-1 min-w-0">
                   <p class="text-sm font-medium text-slate-800 leading-snug">${escH(t.description)}</p>${learningHtml(t)}
@@ -221,6 +222,7 @@
               </li>
             `).join('')}
           </ul>
+          ${pg.nav}
         `;
         grid.appendChild(card);
       });
@@ -317,7 +319,7 @@
         return;
       }
 
-      const sorted = [...filtered].sort((a, b) => a.date.localeCompare(b.date) || a.employeeId.localeCompare(b.employeeId));
+      const sorted = [...filtered].sort((a, b) => b.date.localeCompare(a.date) || a.employeeId.localeCompare(b.employeeId));
       const wrapper = document.createElement('div');
       wrapper.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto';
 
@@ -327,11 +329,12 @@
         <div><h3 class="text-base font-bold text-slate-900">All-Employee Task</h3><p class="text-xs text-slate-500">Showing ${sorted.length} task(s)</p></div>
         ${kpiChipsHTML([['Key Tasks', sorted.length], ['Completed', sorted.filter(t => t.status === 'Completed').length], ['In Progress', sorted.filter(t => t.status === 'In Progress').length], ['Pending', sorted.filter(t => t.status === 'Pending').length], ['Employees', empCount], ['Hours', hrs.toFixed(1)]])}
       </div>`;
-      wrapper.innerHTML = headHTML + pageTableHTML(sorted.map((t, i) => ({
-        sr: String(i + 1).padStart(2, '0'), who: (getEmployee(t.employeeId) || { name: t.employeeId }).name, task: t.description, due: t.date, priority: 'Medium', progress: progressOf(t.status),
+      const pg = paginate('table', sorted, 25);
+      wrapper.innerHTML = headHTML + pageTableHTML(pg.slice.map((t, i) => ({
+        sr: String(pg.from + i + 1).padStart(2, '0'), who: (getEmployee(t.employeeId) || { name: t.employeeId }).name, task: t.description, due: t.date, priority: 'Medium', progress: progressOf(t.status),
         status: `<button type="button" data-cycle="${escH(t.id)}" class="px-2 py-0.5 rounded-full font-semibold border cursor-pointer ${statusBadgeClasses(t.status)}">${escH(t.status)}</button>`,
         actions: iconBtn(`data-edit="${escH(t.id)}"`, 'Edit task', 'border-slate-200 text-slate-600 hover:bg-slate-100', ICON_EDIT)
-      })));
+      }))) + pg.nav;
 
       mainViewContainer.innerHTML = '';
       mainViewContainer.appendChild(wrapper);

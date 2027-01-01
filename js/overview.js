@@ -67,6 +67,10 @@
         return true;
       });
 
+      // department tasks first, then daily logs with the newest date on top
+      filteredRows.sort((a, b) => (a.kind === 'emp') - (b.kind === 'emp') || (a.kind === 'emp' ? String(b.dueOrDate).localeCompare(String(a.dueOrDate)) || b.id - a.id : 0));
+      const pg = paginate('unified', filteredRows, 25);
+
       const totalMerged = unifiedRows.length;
       const doneMerged = unifiedRows.filter(r => r.status === 'Completed').length;
       const progMerged = unifiedRows.filter(r => r.status === 'In Progress').length;
@@ -157,7 +161,7 @@
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 bg-white">
-                  ${filteredRows.map(r => `
+                  ${pg.slice.map(r => `
                     <tr class="hover:bg-slate-50">
                       <td class="px-3 py-2.5 font-bold text-slate-900 whitespace-nowrap">${escH(r.srDept)}</td>
                       <td class="px-3 py-2.5 text-slate-600 max-w-[180px]">${escH(r.respOrCat)}</td>
@@ -191,6 +195,7 @@
                   `).join('')}
                 </tbody>
               </table>
+              ${pg.nav}
             </div>
           `;
         }
