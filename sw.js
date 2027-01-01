@@ -1,4 +1,4 @@
-var CACHE = 'mip-app-v2';
+var CACHE = 'mip-app-v5';
 var SHELL = ['./', 'icon-192.png', 'manifest.webmanifest'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
