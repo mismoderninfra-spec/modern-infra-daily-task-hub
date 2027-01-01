@@ -63,6 +63,8 @@ test('forged and expired tokens are rejected', () => {
   const w = world();
   assert.strictEqual(w.post({ action: 'data', token: w.emp.slice(0, -2) + 'xx' }).error, 'login_required');
   w.clock.offset = 13 * 3600e3;
+  assert.strictEqual(w.post({ action: 'data', token: w.admin }).error, 'login_required');
+  w.clock.offset = 31 * 24 * 3600e3;
   assert.strictEqual(w.post({ action: 'data', token: w.emp }).error, 'login_required');
 });
 test('no PIN, password or hash in any response', () => {
@@ -130,4 +132,12 @@ test('new learning is saved in column H and kept when an older page updates', ()
   assert.strictEqual(row()[7], 'VLOOKUP');
   w.post({ action: 'update', token: w.emp, task: task({ id: 77, status: 'Completed' }) });
   assert.strictEqual(row()[7], 'VLOOKUP');
+});
+
+test('employees stay signed in 30 days, admin 12 hours', () => {
+  const w = world();
+  const exp = t => JSON.parse(Buffer.from(t.split('.')[0], 'base64url').toString()).exp;
+  const hours = t => Math.round((exp(t) - Date.now()) / 3600000);
+  assert.strictEqual(hours(w.emp), 24 * 30);
+  assert.strictEqual(hours(w.admin), 12);
 });
