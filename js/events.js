@@ -132,14 +132,6 @@
       renderAll();
     });
 
-    resetSampleBtn.addEventListener('click', () => {
-      if (!confirm('This shows SAMPLE (demo) tasks on this device in place of your real list, until the next sync. Continue?')) return;
-      tasks = JSON.parse(JSON.stringify(defaultTasks));
-      saveTasks();
-      renderAll();
-      showToast('Sample HR tasks restored');
-    });
-
     tabCards.addEventListener('click', () => { state.activeTab = 'cards'; renderAll(); });
     tabMatrix.addEventListener('click', () => { state.activeTab = 'matrix'; renderAll(); });
     tabTable.addEventListener('click', () => { state.activeTab = 'table'; renderAll(); });

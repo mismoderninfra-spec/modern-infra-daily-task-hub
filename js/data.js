@@ -151,25 +151,6 @@
       sel.appendChild(ogDept);
     }
 
-    const defaultTasks = [
-      { id: 1, date: '2026-12-10', employeeId: 'EMP001', category: 'Production Monitoring', description: 'Shop-floor fabrication & daily tonnage review', status: 'Completed', hours: 2.0 },
-      { id: 2, date: '2026-12-10', employeeId: 'EMP002', category: 'Project Progress Review', description: 'Alwar PEB project milestone coordination', status: 'In Progress', hours: 2.5 },
-      { id: 3, date: '2026-12-10', employeeId: 'EMP005', category: 'Fabrication', description: 'Cutting & welding of Lot 12 columns', status: 'Completed', hours: 4.0 },
-      { id: 4, date: '2026-12-10', employeeId: 'EMP006', category: 'Order Booking', description: 'Client follow-up for 420 MT warehouse enquiry', status: 'In Progress', hours: 2.0 },
-      { id: 5, date: '2026-12-10', employeeId: 'EMP007', category: 'Structural Design', description: 'Issued GA drawings for Jodhpur cold storage', status: 'Completed', hours: 3.0 },
-      { id: 6, date: '2026-12-10', employeeId: 'EMP008', category: 'Welding Inspection', description: 'DPT/UT & dimension check on rafters', status: 'In Progress', hours: 2.5 },
-      { id: 7, date: '2026-12-10', employeeId: 'EMP010', category: 'Purchase Order', description: 'HR coil PO comparison across 3 vendors', status: 'Completed', hours: 2.0 },
-      { id: 8, date: '2026-12-10', employeeId: 'EMP011', category: 'Attendance Management', description: 'Daily attendance & shift muster verification', status: 'Completed', hours: 1.5 },
-      { id: 9, date: '2026-12-10', employeeId: 'EMP012', category: 'Payment Processing', description: 'Vendor payment batch & GST reconciliation', status: 'In Progress', hours: 2.5 },
-      { id: 10, date: '2026-12-10', employeeId: 'EMP013', category: 'Dispatch Planning', description: 'Loading & E-Way bill for 3 Delhi NCR trucks', status: 'Pending', hours: 2.0 },
-      { id: 11, date: '2026-12-10', employeeId: 'EMP017', category: 'Lead Generation', description: 'LinkedIn campaign & project case study post', status: 'Completed', hours: 2.0 },
-      { id: 12, date: '2026-12-10', employeeId: 'EMP018', category: 'Erection Work', description: 'Site erection of 6 frames at Bhiwadi project', status: 'In Progress', hours: 4.0 },
-      { id: 13, date: '2026-12-10', employeeId: 'EMP019', category: 'Assembly', description: 'Primary frame assembly & grinding', status: 'Completed', hours: 3.5 },
-      { id: 14, date: '2026-12-10', employeeId: 'EMP020', category: 'Plant Administration', description: 'Gate entry log, security & housekeeping check', status: 'Completed', hours: 2.0 },
-      { id: 15, date: '2026-12-10', employeeId: 'EMP022', category: 'Daily MIS Reporting', description: 'Daily MIS dashboard & Google Sheet sync', status: 'Completed', hours: 2.0 },
-      { id: 16, date: '2026-12-10', employeeId: 'EMP023', category: 'Safety Inspection', description: 'Site safety & labour tool-box talk', status: 'Pending', hours: 1.5 },
-      { id: 17, date: '2026-12-10', employeeId: 'EMP024', category: 'Recruitment', description: 'Interview scheduling & candidate onboarding', status: 'In Progress', hours: 2.0 }
-    ];
 
     function loadTasks() {
       try {
