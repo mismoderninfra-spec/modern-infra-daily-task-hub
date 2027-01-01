@@ -272,6 +272,7 @@
         const emp = getEmployee(empPick);
         const newTask = { id: Date.now(), date: todayLocal(), employeeId: emp.id, category: 'General', description: title, status: document.getElementById('coverQuickStatus').value, hours: 1 };
         tasks.push(newTask);
+        if (state.date) state.date = newTask.date;
         saveTasks();
         pushToSheet({ action: 'add', task: newTask });
         renderAll();

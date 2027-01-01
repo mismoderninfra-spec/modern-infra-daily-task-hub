@@ -351,6 +351,8 @@
     }
 
     function renderChart(filtered) {
+      // The chart library comes from outside; without it the rest of the screen must still work
+      if (typeof Chart === 'undefined') return;
       const ctx = document.getElementById('workloadChart').getContext('2d');
       const visibleEmps = employees.filter(e =>
         state.role === 'employee'

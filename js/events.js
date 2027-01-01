@@ -102,6 +102,7 @@
         hours: parseFloat(sfHours.value) || 1.0
       };
       tasks.push(newTask);
+      if (state.date) state.date = newTask.date;
       saveTasks();
       pushToSheet({ action: 'add', task: newTask });
       sfDesc.value = '';
@@ -132,6 +133,7 @@
     });
 
     resetSampleBtn.addEventListener('click', () => {
+      if (!confirm('This shows SAMPLE (demo) tasks on this device in place of your real list, until the next sync. Continue?')) return;
       tasks = JSON.parse(JSON.stringify(defaultTasks));
       saveTasks();
       renderAll();
@@ -178,6 +180,7 @@
       };
       if (!newTask.description) return;
       tasks.push(newTask);
+      if (state.date) state.date = newTask.date;
       saveTasks();
       pushToSheet({ action: 'add', task: newTask });
       addTaskForm.reset();
@@ -238,11 +241,17 @@
     document.getElementById('exportCsvBtn').addEventListener('click', () => {
       const filtered = getFilteredTasks();
       const header = ['Date', 'Employee', 'Department', 'Category', 'Task Description', 'Status', 'New Learning'];
+      // Quote every cell (commas in names/departments) and stop Excel running text as a formula
+      const cell = v => {
+        const s = String(v == null ? '' : v);
+        return '"' + (/^[=+\-@\t\r]/.test(s) ? "'" + s : s).replace(/"/g, '""') + '"';
+      };
       const rows = filtered.map(t => {
         const emp = getEmployee(t.employeeId);
-        return [t.date, emp.name, emp.dept, t.category, `"${t.description.replace(/"/g, '""')}"`, t.status, `"${(t.learning || '').replace(/"/g, '""')}"`].join(',');
+        return [t.date, emp.name, emp.dept, t.category, t.description, t.status, t.learning].map(cell).join(',');
       });
-      const csv = [header.join(','), ...rows].join('\n');
+      // Leading BOM so Excel reads Hindi text correctly
+      const csv = '\uFEFF' + [header.join(','), ...rows].join('\r\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
